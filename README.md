@@ -148,11 +148,11 @@ The steps are named after the six layers. There is no database: each layer is a 
 
 How the pieces fit: the client's Excel file, the Python notebook, the two CSV files and the Power BI model, then the report and the charts:
 
-![High level architecture. Source: online_retail_II.xlsx in data/input, 1,067,371 invoice lines. Python notebook in analysis/: 9 DataFrames; duplicates, unknown customers, non-products and zero prices out, one row per invoice, recency, frequency and spend scored 1 to 4, five groups, the at-risk list and cohorts; 4 stops on a bad file, 4 cleaning rules counted, 5 SQL asserts in DuckDB. CSV outputs in data/: invoices.csv and customers.csv, overwritten each run. Power BI in powerbi/: Power Query loads the two CSV files, a DAX Date table and 14 DAX measures, a star schema of 1 fact and 2 dimensions. Consume: a 7-page Power BI report and 4 README charts.](docs/architecture.drawio.svg)
+![High level architecture: the Excel file in data/input/ goes to the Python notebook (pandas, with 5 SQL asserts in DuckDB), which writes two CSV files and four README charts; Power BI loads the CSV files into a 7-page report.](docs/architecture.drawio.svg)
 
-Every step from the Excel file to the Power BI pages, one line per read, with the row count of each table after one run:
+The seven steps in the order they run, with the counts after one run:
 
-![Data flow. Source: online_retail_II.xlsx. Python notebook: raw, 1,067,371 lines; lines, 794,163; health, 5 rows; invoices, 43,876; customers, 5,832; segments, 5 rows; at_risk, 631; invoices of scored customers, 43,807; retention, 25 rows. CSV outputs: customers.csv, 5,832 rows, and invoices.csv, 43,807 rows. Power BI: Power Query tables customers and invoices, a DAX Date table of 1,095 days and 14 DAX measures. Report: the 7-page Power BI report and the charts data-health.png, segments.png, at-risk.png and cohorts.png.](docs/data-flow.drawio.svg)
+![Data flow in seven steps: read the Excel file, 1,067,371 lines; clean the lines, 794,163 left; one row per invoice, 43,876; score and group 5,832 customers, 631 at risk; cohorts by starting month; check in SQL and save invoices.csv and customers.csv; the 7-page Power BI report.](docs/data-flow.drawio.svg)
 
 The model Power BI builds from the two tables:
 
