@@ -146,13 +146,17 @@ The steps are named after the six layers. There is no database: each layer is a 
 | Analytical layer | The cohort table (notebook section 6) and the 14 DAX measures in `powerbi/03-measures.dax` |
 | Reporting layer | The seven Power BI pages (`powerbi/04-pages.md`) and the charts in this README |
 
-Every step from the input file to the Power BI pages, with the row count of each table after one run:
+How the pieces fit: the client's file, five layers built by one notebook and the Power BI model, then the report and the charts:
 
-![Data flow, table by table](docs/data-flow.svg)
+![High level architecture. Sources: online_retail_II.xlsx in data/input, 1,067,371 invoice lines. A notebook pipeline in pandas with files and no database: Bronze reads the file in full, 4 stops on a bad file; Silver, 3 DataFrames, duplicates, unknown customers, non-products and zero prices out, one row per invoice; Gold, 3 DataFrames, recency, frequency and spend scored 1 to 4, five groups and the at-risk list, 4 SQL asserts; Semantic, two CSV files and a DAX Date table in a star schema; Analytical, the cohort table and 14 DAX measures, 1 SQL assert. Consume: a 7-page Power BI report and 4 README charts.](docs/architecture.drawio.svg)
+
+Every step from the input file to the Power BI pages, one line per read, with the row count of each table after one run:
+
+![Data flow, table by table. Bronze: raw, 1,067,371 lines. Silver: lines, 794,163; health, 5 rows; invoices, 43,876. Gold: customers, 5,832; segments, 5 rows; at_risk, 631. Semantic: customers.csv, 5,832; invoices.csv, 43,807, invoices of scored customers; Date, 1,095 days. Analytical: retention, 25 rows; _Measures, 14 DAX measures. Reporting: the 7-page Power BI report and the four charts data-health.png, segments.png, at-risk.png and cohorts.png.](docs/data-flow.drawio.svg)
 
 The model Power BI builds from the two tables:
 
-![The Power BI model](docs/data-model.svg)
+![Star schema of the Power BI model: the fact table invoices, 43,807 rows, in the middle, with the dimensions customers, 5,832 rows, and Date, 1,095 rows. invoices.customer_id links to customers.customer_id and invoices.invoice_date to Date.Date, each one to many.](docs/star-schema.drawio.svg)
 
 ## 🗂️ Data
 
