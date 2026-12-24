@@ -1,0 +1,67 @@
+/// The invoice fact: one row per purchase or return invoice. Hidden columns only apart from the invoice number; use the measures.
+table Invoice
+	lineageTag: ca4d353b-eb3a-50ee-971a-e5f47d24e14a
+
+	/// Surrogate key of the invoice.
+	column 'Invoice Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 04caf18a-ef14-5ae5-b0f5-70ec69157c7d
+		summarizeBy: none
+		sourceColumn: Invoice Key
+
+	/// Invoice number as the shop issued it; a return starts with C. A degenerate dimension: it has no table of its own because it holds nothing but the number.
+	column 'Invoice Number'
+		dataType: string
+		lineageTag: 9c695dc2-72f3-5895-b060-d5056b1ed116
+		summarizeBy: none
+		sourceColumn: Invoice Number
+
+	/// Key of the Customer this row belongs to. Hidden: use the Customer columns instead.
+	column 'Customer Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8aa5158d-d7f9-57a2-9a94-35a1dcdf02f2
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+	/// Day the invoice was issued. Joins to the Date table (active). Hidden: use Date.
+	column 'Invoice Date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: ea426970-41f4-58c7-8100-f16afd6a6339
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+	/// Key of the Invoice Type this row belongs to. Hidden: use the Invoice Type columns instead.
+	column 'Invoice Type Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f391937-24d8-5a33-82eb-8e9c1da4a670
+		summarizeBy: none
+		sourceColumn: Invoice Type Key
+
+	/// Invoice amount in pounds: positive on a purchase, negative on a return. Hidden: use the Revenue measures.
+	column Amount
+		dataType: decimal
+		isHidden
+		formatString: "GBP "#,0.00
+		lineageTag: d3a4ba50-50ce-540a-9ac6-5add5675e18a
+		summarizeBy: none
+		sourceColumn: Amount
+
+	partition Invoice = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "fact_invoice.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"invoice_key", Int64.Type}, {"invoice_number", type text}, {"customer_key", Int64.Type}, {"invoice_date", type date}, {"invoice_type_key", Int64.Type}, {"amount", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"invoice_key", "Invoice Key"}, {"invoice_number", "Invoice Number"}, {"customer_key", "Customer Key"}, {"invoice_date", "Invoice Date"}, {"invoice_type_key", "Invoice Type Key"}, {"amount", "Amount"}})
+				in
+				    Renamed

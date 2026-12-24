@@ -1,0 +1,4 @@
+expression OutputFolder = "C:\Users\DELL\GitHub\customer-segments\output\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 18b00a74-b808-549a-ac45-8e83c21808bc
+
+	annotation PBI_ResultType = Text

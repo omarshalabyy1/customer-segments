@@ -1,0 +1,49 @@
+/// Periodic activity fact: which customers bought in which month after their first purchase. Counting its rows counts customers, so it answers who came back.
+table 'Cohort Activity'
+	lineageTag: 9ef13e54-5a55-5617-9ea1-6fc8e658dc6b
+
+	/// Key of the Customer this row belongs to. Hidden: use the Customer columns instead.
+	column 'Customer Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9164ce19-560c-5e54-bce2-82cc7f9a9670
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+	/// First day of the month of the customer's first purchase. Joins to Date as an inactive relationship, used by the cohort measures. Hidden: use Date.
+	column 'Cohort Month'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: 2fa55b39-3150-552e-8a5b-d0f74a3e0007
+		summarizeBy: none
+		sourceColumn: Cohort Month
+
+	/// First day of a month in which the customer bought. Joins to Date (active). Hidden: use Date.
+	column 'Activity Month'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: e3888ff3-76da-556a-b043-f47e2c75b57e
+		summarizeBy: none
+		sourceColumn: Activity Month
+
+	/// Whole months from the starting month to the activity month. 0 is the starting month.
+	column 'Months Since First Purchase'
+		dataType: int64
+		formatString: 0
+		lineageTag: 80179ef0-25d8-5879-b14f-395d2751c24e
+		summarizeBy: none
+		sourceColumn: Months Since First Purchase
+
+	partition 'Cohort Activity' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "fact_cohort_activity.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_key", Int64.Type}, {"cohort_month", type date}, {"activity_month", type date}, {"months_since_first_purchase", Int64.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"customer_key", "Customer Key"}, {"cohort_month", "Cohort Month"}, {"activity_month", "Activity Month"}, {"months_since_first_purchase", "Months Since First Purchase"}})
+				in
+				    Renamed

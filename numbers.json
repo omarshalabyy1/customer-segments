@@ -1,0 +1,32 @@
+{
+  "table_rows": {
+    "Invoice": 43807,
+    "Cohort Activity": 25482,
+    "Customer": 5832,
+    "Country": 41,
+    "Segment": 5,
+    "R Score": 4,
+    "F Score": 4,
+    "M Score": 4,
+    "Invoice Type": 2,
+    "Date": 1095,
+    "_Measures": 0
+  },
+  "control_totals": {
+    "revenue_net": 16361570.13,
+    "customers": 5832,
+    "invoices": 43807,
+    "customer_spend_total": 16361570.13
+  },
+  "date_range": {
+    "date_table_start": "2009-01-01",
+    "date_table_end": "2011-12-31",
+    "first_invoice": "2009-12-01",
+    "last_invoice": "2011-12-09"
+  },
+  "keys": {
+    "missing_foreign_keys": 0,
+    "unknown_member_rows": 0,
+    "note": "No row has a missing key, so no Unknown member (key -1) was added: it would only put an empty entry in every slicer."
+  }
+}

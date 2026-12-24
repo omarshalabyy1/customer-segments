@@ -1,0 +1,44 @@
+relationship 81ca5cfd-b29c-5383-802c-53497f937abe
+	fromColumn: Invoice.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship 12892bca-75fa-5444-abe5-f239f40495f5
+	fromColumn: Invoice.'Invoice Date'
+	toColumn: Date.Date
+
+relationship 28489327-aad2-5509-be65-550fdc6e2e67
+	fromColumn: Invoice.'Invoice Type Key'
+	toColumn: 'Invoice Type'.'Invoice Type Key'
+
+relationship a076a4c2-30b2-5e8e-829a-2c96ea08882e
+	fromColumn: 'Cohort Activity'.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship c537a4b2-9b19-543f-bcd8-9d3271ee7396
+	fromColumn: 'Cohort Activity'.'Activity Month'
+	toColumn: Date.Date
+
+relationship 5e8682ae-46d7-5a0d-ac92-6fad42b22481
+	isActive: false
+	fromColumn: 'Cohort Activity'.'Cohort Month'
+	toColumn: Date.Date
+
+relationship 96817f14-e720-5b8f-a2e7-0f55b54b0eb9
+	fromColumn: Customer.'Country Key'
+	toColumn: Country.'Country Key'
+
+relationship 90f7fee6-daad-5782-bf1a-4546788774fc
+	fromColumn: Customer.'Segment Key'
+	toColumn: Segment.'Segment Key'
+
+relationship 2adaed0d-2087-5bbe-8df8-942be293ab90
+	fromColumn: Customer.'R Score Key'
+	toColumn: 'R Score'.'R Score Key'
+
+relationship 0f7f0a0e-a2b5-52c2-895c-a0443dcba3d6
+	fromColumn: Customer.'F Score Key'
+	toColumn: 'F Score'.'F Score Key'
+
+relationship 3c73a309-4680-586a-84c9-a81ea4347e10
+	fromColumn: Customer.'M Score Key'
+	toColumn: 'M Score'.'M Score Key'

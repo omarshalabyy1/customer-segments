@@ -1,112 +1,114 @@
-// 3. Measures
-// Select the _Measures table, then for each block below: Home -> New measure, paste it,
-// set the format string shown in the comment and the display folder named in the section header.
-//
-// Why REMOVEFILTERS names both segment columns: segment is sorted by segment_order, so any visual
-// grouped by segment filters segment_order too. Removing only segment would leave the share at 100%.
-//
-// 14 measures. No calculated columns. One calculated table (Date), in 02-model.md.
-//
-// Measures by page (every measure on a visual is defined below):
-//   Overview          Customers, Revenue, Purchase Invoices, Repeat Customers %, At-Risk Customers,
-//                     At-Risk Revenue, Customer Share %, Revenue Share %, Median Days Since Last Purchase,
-//                     Median Orders, Median Spend
-//   Group pages (5)   Customers, Customer Share %, Revenue Share %, Median Days Since Last Purchase, Median Orders
-//   Return by month   New Customers Back Next Month %, Repeat Customers %, Return Rate %
-//   Helper only       Active Customers (used inside Return Rate % and New Customers Back Next Month %)
+// Every measure of the model. Written by build_pbip.py from powerbi/measures.py; edit that file, not this one.
+// DAX has not been run in an engine: the values to expect are in 06-checks.md.
 
+// ===== Display folder: Customers
 
-// ============================== Display folder: Customers ==============================
-
-// Number of scored customers in the current filter. Format: #,0
+// Number of scored customers in the current filter (group, country). Format: #,0
 Customers =
-COUNTROWS ( customers )
+COUNTROWS ( Customer )
 
-// This group's customers as a share of all customers (the country slicer still applies). Format: 0.0%
+// This group's customers as a share of all customers. The country filter still applies; the group filter is lifted. Format: 0.0%
 Customer Share % =
 VAR _here = [Customers]
-VAR _all =
-    CALCULATE ( [Customers], REMOVEFILTERS ( customers[segment], customers[segment_order] ) )
+VAR _all = CALCULATE ( [Customers], REMOVEFILTERS ( Segment ) )
 RETURN
     DIVIDE ( _here, _all )
 
-// Median days since the customer's last purchase, counted to the day after the last purchase in the data. Format: #,0
-Median Days Since Last Purchase =
-MEDIAN ( customers[recency_days] )
+// Median days from the customer's last purchase to the day after the last purchase in the data. Format: #,0
+Median Days Since Order =
+MEDIAN ( Customer[Days Since Last Order] )
 
 // Median number of purchase invoices per customer. Format: #,0.0
 Median Orders =
-MEDIAN ( customers[orders] )
+MEDIAN ( Customer[Orders] )
+
+// Median spend per customer: purchases minus returns. Format: "GBP "#,0
+Median Spend =
+MEDIAN ( Customer[Lifetime Spend] )
 
 // Share of customers with two or more purchase invoices. Format: 0.0%
 Repeat Customers % =
-VAR _repeat =
-    CALCULATE ( [Customers], customers[orders] >= 2 )
+VAR _repeat = CALCULATE ( [Customers], Customer[Orders] >= 2 )
 RETURN
     DIVIDE ( _repeat, [Customers] )
 
-// Number of at-risk customers: good customers who stopped buying. Format: #,0
+// Good customers who stopped buying. Always the At risk group, whatever group is chosen; the country filter still applies. Format: #,0
 At-Risk Customers =
-CALCULATE ( [Customers], customers[segment] = "At risk" )
+CALCULATE ( [Customers], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
 
+// ===== Display folder: Revenue
 
-// ============================== Display folder: Revenue ==============================
-
-// Purchases minus returns. Format: "<client.currency> "#,0
+// Purchases minus returns, in pounds. Format: "GBP "#,0
 Revenue =
-SUM ( invoices[amount] )
+SUM ( Invoice[Amount] )
 
-// This group's revenue as a share of all revenue (the country slicer still applies). Format: 0.0%
+// This group's revenue as a share of all revenue. The country filter still applies; the group filter is lifted. Format: 0.0%
 Revenue Share % =
 VAR _here = [Revenue]
-VAR _all =
-    CALCULATE ( [Revenue], REMOVEFILTERS ( customers[segment], customers[segment_order] ) )
+VAR _all = CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ) )
 RETURN
     DIVIDE ( _here, _all )
 
-// Number of purchase invoices; returns are not counted. Format: #,0
+// Revenue of purchase invoices only, before returns are taken off. Format: "GBP "#,0
+Purchase Revenue =
+CALCULATE ( [Revenue], 'Invoice Type'[Invoice Type] = "Purchase" )
+
+// Number of purchase invoices. Returns are not counted. Format: #,0
 Purchase Invoices =
-CALCULATE ( COUNTROWS ( invoices ), invoices[invoice_type] = "Purchase" )
+CALCULATE ( COUNTROWS ( Invoice ), 'Invoice Type'[Invoice Type] = "Purchase" )
 
-// Median spend per customer (purchases minus returns). Format: "<client.currency> "#,0
-Median Spend =
-MEDIAN ( customers[spend] )
+// Purchase revenue divided by purchase invoices: what an average order is worth before returns. Format: "GBP "#,0.00
+Average Order Value =
+DIVIDE ( [Purchase Revenue], [Purchase Invoices] )
 
-// What the at-risk customers have spent so far: the revenue at stake. Format: "<client.currency> "#,0
+// What the at-risk customers have spent so far: the revenue at stake. The country filter still applies. Format: "GBP "#,0
 At-Risk Revenue =
-CALCULATE ( [Revenue], customers[segment] = "At risk" )
+CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
 
+// ===== Display folder: Cohorts
 
-// ============================== Display folder: Cohorts ==============================
-
-// Customers with at least one purchase in the current filter. Format: #,0
+// Customers who bought: one Cohort Activity row is one customer in one month. Use it by Date (activity month) or by months since the first purchase. Format: #,0
 Active Customers =
-CALCULATE ( DISTINCTCOUNT ( invoices[customer_id] ), invoices[invoice_type] = "Purchase" )
+COUNTROWS ( 'Cohort Activity' )
 
-// Share of a starting month's customers who bought again in a later month.
-// Use with customers[cohort_month] on rows and invoices[month_offset] on columns:
-// [Customers] is not filtered by month_offset (single-direction relationship), so it is the group size. Format: 0.0%
+// Customers who started in the cohort-matrix row's month: month 0 holds each customer once, and the column filter is replaced. Uses the inactive Cohort Month relationship. Format: #,0
+Cohort Size =
+CALCULATE (
+    COUNTROWS ( 'Cohort Activity' ),
+    'Cohort Activity'[Months Since First Purchase] = 0,
+    USERELATIONSHIP ( 'Cohort Activity'[Cohort Month], 'Date'[Date] )
+)
+
+// Customers of the row's starting month who bought in the column's month since first purchase. Uses the inactive Cohort Month relationship. Format: #,0
+Cohort Active Customers =
+CALCULATE (
+    COUNTROWS ( 'Cohort Activity' ),
+    USERELATIONSHIP ( 'Cohort Activity'[Cohort Month], 'Date'[Date] )
+)
+
+// Share of a starting month's customers who bought in a later month. Rows are Date[Year Month] read as the starting month; columns are months since first purchase. Format: 0.0%
 Return Rate % =
-DIVIDE ( [Active Customers], [Customers] )
+DIVIDE ( [Cohort Active Customers], [Cohort Size] )
 
-// Of the customers whose first purchase was after the first month and before the last month in the data,
-// the share who bought again the next month. The first month is left out (it also holds older customers)
-// and the last one too (no next month yet). REMOVEFILTERS () reads the whole data range, so a slicer
-// does not move it. Format: 0.0%
+// Share of customers who started after the first and before the last month in the data and bought again the next month. Both end months are left out; a slicer does not move the bounds. Format: 0.0%
 New Customers Back Next Month % =
 VAR _firstMonth =
-    CALCULATE ( MIN ( customers[cohort_month] ), REMOVEFILTERS () )
-VAR _lastDate =
-    CALCULATE ( MAX ( invoices[invoice_date] ), REMOVEFILTERS (), invoices[invoice_type] = "Purchase" )
+    CALCULATE ( MIN ( 'Cohort Activity'[Cohort Month] ), REMOVEFILTERS () )
 VAR _lastMonth =
-    DATE ( YEAR ( _lastDate ), MONTH ( _lastDate ), 1 )
-VAR _newCustomers =
-    CALCULATETABLE (
-        VALUES ( customers[customer_id] ),
-        customers[cohort_month] > _firstMonth,
-        customers[cohort_month] < _lastMonth
+    CALCULATE ( MAX ( 'Cohort Activity'[Activity Month] ), REMOVEFILTERS () )
+VAR _back =
+    CALCULATE (
+        COUNTROWS ( 'Cohort Activity' ),
+        'Cohort Activity'[Months Since First Purchase] = 1,
+        'Cohort Activity'[Cohort Month] > _firstMonth,
+        'Cohort Activity'[Cohort Month] < _lastMonth
     )
-VAR _backNextMonth =
-    CALCULATE ( [Active Customers], _newCustomers, invoices[month_offset] = 1 )
+VAR _started =
+    CALCULATE (
+        COUNTROWS ( 'Cohort Activity' ),
+        'Cohort Activity'[Months Since First Purchase] = 0,
+        'Cohort Activity'[Cohort Month] > _firstMonth,
+        'Cohort Activity'[Cohort Month] < _lastMonth
+    )
 RETURN
-    DIVIDE ( _backNextMonth, COUNTROWS ( _newCustomers ) )
+    DIVIDE ( _back, _started )

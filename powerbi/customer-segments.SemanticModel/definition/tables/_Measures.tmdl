@@ -1,0 +1,191 @@
+/// All measures of the model, in display folders. No data.
+table _Measures
+	lineageTag: 876f9508-301d-5c37-ac01-e4254d68a4f3
+
+	/// Placeholder column that lets the table exist. Hidden.
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 0c5f0da9-e302-5852-bfc7-f9856648b8a1
+		summarizeBy: none
+		sourceColumn: Column1
+
+	/// Number of scored customers in the current filter (group, country).
+	measure Customers =
+			COUNTROWS ( Customer )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 4af1807c-4e8f-5802-a227-d3ce165558df
+
+	/// This group's customers as a share of all customers. The country filter still applies; the group filter is lifted.
+	measure 'Customer Share %' =
+			VAR _here = [Customers]
+			VAR _all = CALCULATE ( [Customers], REMOVEFILTERS ( Segment ) )
+			RETURN
+			    DIVIDE ( _here, _all )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: a41cbbf1-f827-51c7-a830-436c0ea3e698
+
+	/// Median days from the customer's last purchase to the day after the last purchase in the data.
+	measure 'Median Days Since Order' =
+			MEDIAN ( Customer[Days Since Last Order] )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 0b12934f-b184-5514-a857-995b9a1aee69
+
+	/// Median number of purchase invoices per customer.
+	measure 'Median Orders' =
+			MEDIAN ( Customer[Orders] )
+		formatString: #,0.0
+		displayFolder: Customers
+		lineageTag: 2a09052b-0874-566d-a287-0a3ec9a3a9c3
+
+	/// Median spend per customer: purchases minus returns.
+	measure 'Median Spend' =
+			MEDIAN ( Customer[Lifetime Spend] )
+		formatString: "GBP "#,0
+		displayFolder: Customers
+		lineageTag: 7f410897-060e-548c-83a8-1a933f9959d3
+
+	/// Share of customers with two or more purchase invoices.
+	measure 'Repeat Customers %' =
+			VAR _repeat = CALCULATE ( [Customers], Customer[Orders] >= 2 )
+			RETURN
+			    DIVIDE ( _repeat, [Customers] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: e38c14f6-f224-53a0-b8d1-4501553b77aa
+
+	/// Good customers who stopped buying. Always the At risk group, whatever group is chosen; the country filter still applies.
+	measure 'At-Risk Customers' =
+			CALCULATE ( [Customers], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 5cf1eb4f-fb23-5889-b90a-d47e64ce0362
+
+	/// Purchases minus returns, in pounds.
+	measure Revenue =
+			SUM ( Invoice[Amount] )
+		formatString: "GBP "#,0
+		displayFolder: Revenue
+		lineageTag: 2ee7bbe0-bbf7-536b-b273-472f5d7f7896
+
+	/// Revenue at stake, shown in millions on a KPI card.
+	measure 'At-Risk Revenue Card' = [At-Risk Revenue]
+		formatString: #,0.00
+		displayFolder: Revenue
+		lineageTag: 2f47646c-c76f-5354-80bd-f803187e7aa9
+
+	/// Revenue in millions of pounds, short enough for a KPI card.
+	measure 'Revenue Card' = [Revenue]
+		formatString: #,0.0
+		displayFolder: Revenue
+		lineageTag: 6fed504a-95b9-5d69-acc7-aae5657cf648
+
+	/// This group's revenue as a share of all revenue. The country filter still applies; the group filter is lifted.
+	measure 'Revenue Share %' =
+			VAR _here = [Revenue]
+			VAR _all = CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ) )
+			RETURN
+			    DIVIDE ( _here, _all )
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: 2f5e1d76-ffee-51ae-9c3e-2cad946744a8
+
+	/// Revenue of purchase invoices only, before returns are taken off.
+	measure 'Purchase Revenue' =
+			CALCULATE ( [Revenue], 'Invoice Type'[Invoice Type] = "Purchase" )
+		formatString: "GBP "#,0
+		displayFolder: Revenue
+		lineageTag: d66620ae-be83-542c-887f-f97937568567
+
+	/// Number of purchase invoices. Returns are not counted.
+	measure 'Purchase Invoices' =
+			CALCULATE ( COUNTROWS ( Invoice ), 'Invoice Type'[Invoice Type] = "Purchase" )
+		formatString: #,0
+		displayFolder: Revenue
+		lineageTag: 1308b6f1-5fbd-5f1a-95c7-fbd878446443
+
+	/// Purchase revenue divided by purchase invoices: what an average order is worth before returns.
+	measure 'Average Order Value' =
+			DIVIDE ( [Purchase Revenue], [Purchase Invoices] )
+		formatString: "GBP "#,0.00
+		displayFolder: Revenue
+		lineageTag: e84cc1fd-7001-5300-8e60-fbbcf7645a39
+
+	/// What the at-risk customers have spent so far: the revenue at stake. The country filter still applies.
+	measure 'At-Risk Revenue' =
+			CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
+		formatString: "GBP "#,0
+		displayFolder: Revenue
+		lineageTag: 179eaa24-1a02-5b2f-8ca9-8d4df9f7f1fc
+
+	/// Customers who bought: one Cohort Activity row is one customer in one month. Use it by Date (activity month) or by months since the first purchase.
+	measure 'Active Customers' =
+			COUNTROWS ( 'Cohort Activity' )
+		formatString: #,0
+		displayFolder: Cohorts
+		lineageTag: 1d6e3d11-c6e0-5ae9-864f-370410d70fd2
+
+	/// Customers who started in the cohort-matrix row's month: month 0 holds each customer once, and the column filter is replaced. Uses the inactive Cohort Month relationship.
+	measure 'Cohort Size' =
+			CALCULATE (
+			    COUNTROWS ( 'Cohort Activity' ),
+			    'Cohort Activity'[Months Since First Purchase] = 0,
+			    USERELATIONSHIP ( 'Cohort Activity'[Cohort Month], 'Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: Cohorts
+		lineageTag: 9571b3f5-e5bc-5fc8-b0c7-e299cb84eb23
+
+	/// Customers of the row's starting month who bought in the column's month since first purchase. Uses the inactive Cohort Month relationship.
+	measure 'Cohort Active Customers' =
+			CALCULATE (
+			    COUNTROWS ( 'Cohort Activity' ),
+			    USERELATIONSHIP ( 'Cohort Activity'[Cohort Month], 'Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: Cohorts
+		lineageTag: 017b0ec8-086e-527f-a792-1d844f08f1ee
+
+	/// Share of a starting month's customers who bought in a later month. Rows are Date[Year Month] read as the starting month; columns are months since first purchase.
+	measure 'Return Rate %' =
+			DIVIDE ( [Cohort Active Customers], [Cohort Size] )
+		formatString: 0.0%
+		displayFolder: Cohorts
+		lineageTag: c36b22a6-74f9-5101-bf30-f0509a48ecef
+
+	/// Share of customers who started after the first and before the last month in the data and bought again the next month. Both end months are left out; a slicer does not move the bounds.
+	measure 'New Customers Back Next Month %' =
+			VAR _firstMonth =
+			    CALCULATE ( MIN ( 'Cohort Activity'[Cohort Month] ), REMOVEFILTERS () )
+			VAR _lastMonth =
+			    CALCULATE ( MAX ( 'Cohort Activity'[Activity Month] ), REMOVEFILTERS () )
+			VAR _back =
+			    CALCULATE (
+			        COUNTROWS ( 'Cohort Activity' ),
+			        'Cohort Activity'[Months Since First Purchase] = 1,
+			        'Cohort Activity'[Cohort Month] > _firstMonth,
+			        'Cohort Activity'[Cohort Month] < _lastMonth
+			    )
+			VAR _started =
+			    CALCULATE (
+			        COUNTROWS ( 'Cohort Activity' ),
+			        'Cohort Activity'[Months Since First Purchase] = 0,
+			        'Cohort Activity'[Cohort Month] > _firstMonth,
+			        'Cohort Activity'[Cohort Month] < _lastMonth
+			    )
+			RETURN
+			    DIVIDE ( _back, _started )
+		formatString: 0.0%
+		displayFolder: Cohorts
+		lineageTag: 914226b0-4fe5-5d3a-9ed8-9ca1b6b37993
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table ( type table [Column1 = text], {} )
+				in
+				    Source

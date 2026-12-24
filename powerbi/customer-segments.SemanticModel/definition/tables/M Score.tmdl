@@ -1,0 +1,40 @@
+/// The spend score of a customer, 1 to 4, by quarters of customers. One of the three scores that make the groups.
+table 'M Score'
+	lineageTag: 596afc62-f912-5b2c-b001-cd024569c9ef
+
+	/// Surrogate key of the spend score (equal to the score, 1 to 4).
+	column 'M Score Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: e6c27af0-c2f2-524e-8ae5-8abebf34f3e8
+		summarizeBy: none
+		sourceColumn: M Score Key
+
+	/// Spend score from 1 (worst quarter of customers) to 4 (best quarter).
+	column 'M Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 44dcc84d-0934-569a-959d-6c255cb4e1ae
+		summarizeBy: none
+		sourceColumn: M Score
+
+	/// What the score means in this data: the lowest and highest spend among customers with this score.
+	column 'M Range'
+		dataType: string
+		lineageTag: db937934-7aa4-5f18-826f-b5f5e68ddef6
+		sortByColumn: 'M Score Key'
+		summarizeBy: none
+		sourceColumn: M Range
+
+	partition 'M Score' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_m_score.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"m_score_key", Int64.Type}, {"m_score", Int64.Type}, {"m_range", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"m_score_key", "M Score Key"}, {"m_score", "M Score"}, {"m_range", "M Range"}})
+				in
+				    Renamed

@@ -49,7 +49,7 @@ Think of it like a gym's member list. Members who came this week and come often 
 | **Notebook** | `analysis/analysis.ipynb`, a file that mixes code, its output and notes. It computes every number in the README. |
 | **SQL** | Structured Query Language, the standard language for asking questions of tables. Here it is used to compute the key numbers a second time. |
 | **DuckDB** | A small database that runs inside Python, with no server to start. The notebook uses it to run SQL directly on its tables. |
-| **CSV** | Comma-separated values: a plain text file of a table, one row per line. The notebook writes two of them for Power BI. |
+| **CSV** | Comma-separated values: a plain text file of a table, one row per line. The notebook writes two of them, and `analysis/pipeline.py` writes nine more, one per Power BI table. |
 | **Sheet** | One tab of an Excel file. The input file has two sheets, one per year. |
 | **`config/client.yaml`** | The settings a client would change: the file name, its column headers, the rules, the currency, the colours. YAML is a simple text format for settings. |
 | **Power BI** | Microsoft's tool for interactive reports and dashboards. |
@@ -57,15 +57,15 @@ Think of it like a gym's member list. Members who came this week and come often 
 | **DAX** | Data Analysis Expressions, the formula language of Power BI, used to write **measures** (calculations like "Revenue" or "Customer Share %"). |
 | **Fact table** | The big table of events you add up. Here `invoices`: one row per invoice, with its amount. |
 | **Dimension table** | A table that describes the facts and is used to filter and group them. Here `customers` (one row per customer, with scores and group) and `Date`. |
-| **Star schema** | One fact table in the middle with dimension tables around it. See [data-model.svg](data-model.svg). |
-| **Grain** | What one row of a table stands for. The grain of `invoices` is "one invoice"; of `customers`, "one customer". |
+| **Star schema** | A fact table in the middle with dimension tables around it. This model has two fact tables (`Invoice`, and `Cohort Activity`: which customers bought in which month) that share the `Customer` and `Date` dimensions. See [star-schema.drawio.svg](star-schema.drawio.svg). |
+| **Grain** | What one row of a table stands for. The grain of `invoices` is "one invoice"; of `customers`, "one customer"; of `Cohort Activity`, "one customer in one month". |
 | **Primary key (PK), foreign key (FK)** | The PK is the column that makes each row unique (`customer_id` in `customers`). An FK points to a row in another table (`customer_id` in `invoices`). |
 | **Date table** | A table with one row per day, so every month exists in the report even if nothing was sold. Built in DAX. |
 | **Slicer** | A filter on a Power BI page, here by country. |
 
 ## 3. How it works, file by file
 
-Run in this order (the commands are in the README's "Run it" section). There is no database server and no `sql/` folder: the SQL lives in notebook cell 20 and in `powerbi/06-checks.md`.
+Run in this order (the commands are in the README's "Run it" section). There is no database server and no `sql/` folder: the SQL lives in notebook cell 20.
 
 | Step | File | What it does |
 |---|---|---|
@@ -78,9 +78,11 @@ Run in this order (the commands are in the README's "Run it" section). There is 
 | 6 | cells 12 to 15 | Gold layer: sorts customers into the five groups and draws `segments.png` and the call list `at-risk.png`. |
 | 7 | cells 17 and 18 | Analytical layer: cohorts, how many of each month's new customers come back. Draws `cohorts.png`. |
 | 8 | cell 20 | Recomputes the key numbers in SQL with DuckDB. If any differs, the notebook stops. This check is not a layer. |
-| 9 | cell 22 | Semantic layer: writes `data/invoices.csv` and `data/customers.csv`, the two tables Power BI loads. |
-| 10 | `theme.py` | Writes the Power BI theme (`powerbi/05-theme.json`) from the colours in `client.yaml`. |
-| 11 | `powerbi/` | Step-by-step instructions to build the 7-page report: queries, model, the 14 measures (the rest of the Analytical layer), pages (the Reporting layer), and the numbers each page must show (`06-checks.md`). |
+| 9 | cell 22 | Semantic layer: writes `data/invoices.csv` and `data/customers.csv`, the two files the pipeline reads. |
+| 10 | `analysis/pipeline.py` | Turns those two files into one clean CSV per Power BI table in `output/` (nine files), each dimension with a whole-number key. It stops if a key is missing or a total differs, and writes the row counts to `numbers.json`. |
+| 11 | `analysis/baseline.py` | Works out the headline numbers from the two source files, then again from the nine model files, and fails if they differ. `--write` saves `powerbi/baseline.json` and the page checks `powerbi/06-checks.md`. |
+| 12 | `theme.py` | Writes the Power BI theme (`powerbi/05-theme.json`) from the colours in `client.yaml`. |
+| 13 | `powerbi/` | The Power BI project `customer-segments.pbip` (model as TMDL, report as PBIR) and `build_pbip.py`, which writes it: 11 tables, 11 relationships, 18 measures (the rest of the Analytical layer), six pages (the Reporting layer). `06-checks.md` lists the numbers each page must show. It has not been opened in Power BI Desktop yet. |
 
 ### The two questions
 
@@ -150,20 +152,23 @@ The other three groups, from the same cells: **Loyal** 779 customers (13.4%) wit
 | **1,772 (30%), 779, 364, 631, 2,286** | mental-model.svg | Customers per group, from cell 12. |
 | **77%, 3%, 1%, 12%, 7%** | mental-model.svg | Share of revenue per group, rounded from 77.1%, 3.4%, 0.8%, 12.1%, 6.6%. |
 | **1 to 4, F + M 6 or more, R 3 or 4, 95 days** | mental-model.svg | The scores and the two questions, as in section 3. |
-| **01 to 06** | how-it-works.svg | The six layers: Bronze, Silver, Gold, Semantic, Analytical, Reporting. The notebook builds layers 1 to 4 and the cohort table; Power BI adds the measures and the pages. |
+| **01 to 06** | how-it-works.svg | The six layers: Bronze, Silver, Gold, Semantic, Analytical, Reporting. The notebook builds layers 1 to 4 and the cohort table, `pipeline.py` writes the model files, and Power BI adds the measures and the pages. |
 | **1,067,371, −34,335, −235,151, −3,662, −60, 794,163** | data-flow.svg | The data health check, from cell 5. |
 | **43,876** | data-flow.svg | Invoices in the Silver layer, before the 69 invoices of customers who are not scored are left out (see below). Cell 8. |
 | **631** | data-flow.svg | The at-risk call list in the Gold layer. Cell 15. |
 | **20 with spend ≤ 0** | data-flow.svg | Customers whose returns cancel out their purchases, left out of the Gold layer. Cell 10. |
 | **25 rows** | data-flow.svg | The cohort table in the Analytical layer: one row per starting month, Dec 2009 to Dec 2011. Cell 17. |
-| **43,807** | data-flow.svg, data-model.svg | Rows in `invoices.csv`: one per invoice of a scored customer (36,573 purchases + 7,234 returns). |
-| **5,832** | data-flow.svg, data-model.svg | Rows in `customers.csv`: one per scored customer. |
+| **43,807** | data-flow.svg, star-schema.drawio.svg | Rows in `invoices.csv`: one per invoice of a scored customer (36,573 purchases + 7,234 returns). |
+| **5,832** | data-flow.svg, star-schema.drawio.svg | Rows in `customers.csv`: one per scored customer. |
 | **section 1, sections 2, 3, sections 4, 5, section 8, section 6, section 7** | data-flow.svg | The notebook's numbered headings under each layer, not cell numbers. Section 2 (cleaning) is cells 4 to 6. Section 6 runs before section 8 but reads only the columns section 8 saves. |
 | **4 charts** | data-flow.svg | `data-health.png`, `segments.png`, `at-risk.png`, `cohorts.png`. |
-| **7 pages** | data-flow.svg | Overview, one page per group, and the return-by-starting-month page. |
-| **1,095 days** | data-model.svg, data-flow.svg | Rows in the DAX Date table: 1 Jan 2009 to 31 Dec 2011 (365 + 365 + 365), the whole years set in `config/client.yaml` (`report.date_start`, `report.date_end`) around the data's 1 Dec 2009 to 9 Dec 2011, returns included. Worked out here; the table is built in Power BI. |
-| **14 measures, in 3 display folders** | data-model.svg, data-flow.svg | Counted in `powerbi/03-measures.dax`: 6 in Customers, 5 in Revenue, 3 in Cohorts. |
-| **1 and \*** | data-model.svg | One customer, or one day, links to many invoices. |
+| **6 pages** | data-flow.svg, data-flow.drawio.svg, architecture.drawio.svg | Home, Revenue, Groups, At risk, Scores and Return, as listed in `pages.json` of the report. |
+| **1,095 days** | star-schema.drawio.svg, data-flow.svg | Rows in the DAX Date table: 1 Jan 2009 to 31 Dec 2011 (365 + 365 + 365), the whole years set in `config/client.yaml` (`report.date_start`, `report.date_end`) around the data's 1 Dec 2009 to 9 Dec 2011, returns included. Worked out here; the table is built in Power BI. |
+| **18 measures, in 3 display folders** | data-flow.svg, data-flow.drawio.svg | Counted in `powerbi/03-measures.dax`: 7 in Customers, 6 in Revenue, 5 in Cohorts. |
+| **11 tables, 11 relationships** | star-schema.drawio.svg, data-flow.drawio.svg | Counted in `numbers.json` (`table_rows`) and `powerbi/02-model.md`. One relationship is inactive: the cohort month. |
+| **9 CSV files** | data-flow.svg, data-flow.drawio.svg, architecture.drawio.svg | What `analysis/pipeline.py` writes to `output/`: every table except `Date` (DAX) and `_Measures`. |
+| **25,482** | star-schema.drawio.svg | Rows in `Cohort Activity`: one per customer and month since the first purchase in which the customer bought (`numbers.json`). |
+| **Crow's foot and bar** | star-schema.drawio.svg | The bar is the one side and the crow's foot the many side: one customer, one day or one group links to many rows. |
 | **Customer 16754, GBP 54,692.82, 373 days** | at-risk.png, top bar | The biggest at-risk customer: 29 orders, last one on 2 Dec 2010. Cell 15. |
 | **about 21%** | cohorts.png title | 20.8%, rounded. |
 
@@ -204,7 +209,7 @@ Because some big orders were cancelled minutes later. Customer `16446` ordered 8
 A customer who cannot be identified cannot be scored or called. The share is printed by the notebook and listed in Limits, so nobody mistakes the analysed revenue for all of it.
 
 **How do you know the numbers are right?**
-Cell 20 recomputes recency, frequency and spend for all 5,832 customers, the group shares and the 20.8% in plain SQL with DuckDB, and the notebook stops if any number differs. `powerbi/06-checks.md` lists the number each Power BI page must show, with the SQL that produces it from the same two CSV files.
+Cell 20 recomputes recency, frequency and spend for all 5,832 customers, the group shares and the 20.8% in plain SQL with DuckDB, and the notebook stops if any number differs. `powerbi/06-checks.md` lists the number each Power BI page must show, and `analysis/baseline.py` produces the same numbers from the same two CSV files without the pipeline.
 
 **Why a notebook and DuckDB, not a database server?**
 One million lines fit easily in memory, so pandas does the work and DuckDB runs SQL on the same tables with nothing to install or start. If the shop sent new invoices every day, I would load them into a warehouse on a schedule and keep the same rules.

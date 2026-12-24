@@ -29,7 +29,7 @@ A shop treats every customer the same: the same emails, the same discounts, the 
 Every customer is scored on three things, and two plain questions sort them into five groups. Each group gets its own action, and the at-risk group becomes a call list, biggest spender first.
 
 <p align="center">
-  <img width="100%" src="docs/how-it-works.svg" alt="How it works, in six layers: 01 Bronze layer, the invoice file as received; 02 Silver layer, duplicates, unknown customers and fees out, one row per invoice; 03 Gold layer, recency, frequency and spend each scored 1 to 4, five groups and the at-risk list; 04 Semantic layer, invoices.csv and customers.csv, the two tables Power BI loads; 05 Analytical layer, cohorts and 14 DAX measures; 06 Reporting layer, a Power BI page per group with who to call first.">
+  <img width="100%" src="docs/how-it-works.svg" alt="How it works, in six layers: 01 Bronze layer, the invoice file as received; 02 Silver layer, duplicates, unknown customers and fees out, one row per invoice; 03 Gold layer, recency, frequency and spend each scored 1 to 4, five groups and the at-risk list; 04 Semantic layer, invoices.csv and customers.csv, which analysis/pipeline.py turns into the 9 model tables Power BI loads; 05 Analytical layer, cohorts and 18 DAX measures; 06 Reporting layer, six Power BI pages ending with who to call first.">
 </p>
 
 <p align="center">
@@ -83,7 +83,7 @@ Before any scoring, the invoice lines were checked and cleaned, one rule at a ti
 
 ## 📊 The Power BI report
 
-The [`powerbi/`](powerbi/) folder builds a seven-page report in Power BI Desktop: an overview, one page per group with its customers listed biggest spend first, and the return-by-starting-month table. Every query, relationship, DAX measure and visual is written down so the report can be rebuilt by copying and pasting, and [`powerbi/06-checks.md`](powerbi/06-checks.md) lists the numbers each page must show.
+The [`powerbi/`](powerbi/) folder is a Power BI project (`customer-segments.pbip`, model as TMDL and report as PBIR) with a landing page and five pages: revenue, the five groups with their customers listed biggest spend first, the at-risk call list, the scores, and the return-by-starting-month table. The model has two fact tables (invoices, and customer activity by month since the first purchase) around a customer dimension, a date dimension and the group, country, score and invoice-type dimensions. It was written by scripts and has not been opened in Power BI Desktop yet. [`powerbi/06-checks.md`](powerbi/06-checks.md) lists the numbers each page must show.
 
 ## 🔍 How each number was measured
 
@@ -119,7 +119,7 @@ cd analysis
 python -m jupyter nbconvert --to notebook --execute --inplace analysis.ipynb
 ```
 
-`data/demo/download.py` puts the demo file (about 45 MB) in `data/input/`; reading it takes a few minutes. Every client value (the file, its headers, the rules, the currency, the colours) is in `config/client.yaml`. The notebook rewrites the charts in `docs/` and the two tables in `data/` that Power BI loads; `python theme.py` writes the Power BI theme from the config.
+`data/demo/download.py` puts the demo file (about 45 MB) in `data/input/`; reading it takes a few minutes. Every client value (the file, its headers, the rules, the currency, the colours) is in `config/client.yaml`. The notebook rewrites the charts in `docs/` and the two tables in `data/`. `python analysis/pipeline.py` then writes one clean file per Power BI model table to `output/`, `python analysis/baseline.py --write` recomputes the headline numbers from the source files, `python theme.py` writes the Power BI theme from the config, and `python powerbi/build_pbip.py` writes the Power BI project.
 
 ```
 config/client.yaml        every client value
@@ -129,7 +129,9 @@ data/input/               the client's transactions file (README: its columns)
 data/customers.csv        Semantic layer: one row per customer, with the Gold scores and group
 data/invoices.csv         Semantic layer: one row per invoice, purchases and returns
 docs/                     the diagrams and charts in this README
-powerbi/                  the Power BI build, step by step
+analysis/pipeline.py      one clean CSV per Power BI model table, in output/
+analysis/baseline.py      headline numbers from the source files, compared with the model tables
+powerbi/                  the Power BI project (TMDL model, PBIR report) and the scripts that write it
 theme.py                  writes powerbi/05-theme.json from the config
 ```
 
@@ -142,21 +144,21 @@ The steps are named after the six layers. There is no database: each layer is a 
 | Bronze layer | The client's file in `data/input/`, kept as received; notebook section 1 reads every line |
 | Silver layer | Notebook sections 2 and 3: the data health check, then one row per invoice |
 | Gold layer | Notebook sections 4 and 5: recency, frequency and spend scores, the five groups and the at-risk list |
-| Semantic layer | `data/invoices.csv` (fact) and `data/customers.csv` (dimension, carrying the Gold scores and group), written in section 8; Power BI adds the Date table |
-| Analytical layer | The cohort table (notebook section 6) and the 14 DAX measures in `powerbi/03-measures.dax` |
-| Reporting layer | The seven Power BI pages (`powerbi/04-pages.md`) and the charts in this README |
+| Semantic layer | `data/invoices.csv` and `data/customers.csv`, written in section 8; `analysis/pipeline.py` turns them into the model tables in `output/` and Power BI adds the Date table |
+| Analytical layer | The cohort table (notebook section 6) and the 18 DAX measures in `powerbi/03-measures.dax` |
+| Reporting layer | The six Power BI pages (`powerbi/04-pages.md`) and the charts in this README |
 
-How the pieces fit: the client's Excel file, the Python notebook, the two CSV files and the Power BI model, then the report and the charts:
+How the pieces fit: the client's Excel file, the Python notebook, the two CSV files, the pipeline script that writes the model files, and the Power BI project, then the report and the charts:
 
-![High level architecture: the Excel file in data/input/ goes to the Python notebook (pandas, with 5 SQL asserts in DuckDB), which writes two CSV files and four README charts; Power BI loads the CSV files into a 7-page report.](docs/architecture.drawio.svg)
+![Architecture: the Excel file, 1,067,371 lines, goes to Python: the notebook (pandas, with 5 SQL asserts in DuckDB) writes two CSV files and four PNG charts, and pipeline.py turns the CSV files into 9 model files; Power BI loads them into a 6-page report.](docs/architecture.drawio.svg)
 
-The seven steps in the order they run, with the counts after one run:
+The six steps in the order they run, with the counts after one run:
 
-![Data flow in seven steps: read the Excel file, 1,067,371 lines; clean the lines, 794,163 left; one row per invoice, 43,876; score and group 5,832 customers, 631 at risk; cohorts by starting month; check in SQL and save invoices.csv and customers.csv; the 7-page Power BI report.](docs/data-flow.drawio.svg)
+![Data flow in six steps: Source, online_retail_II.xlsx with 1,067,371 lines; Notebook, clean and score + group; Checks, 5 SQL asserts; CSV files, invoices.csv and customers.csv; Pipeline, pipeline.py writes 9 CSV files; Power BI, 11 tables, 18 measures and 6 pages.](docs/data-flow.drawio.svg)
 
-The model Power BI builds from the two tables:
+The model in the Power BI project, built from the two tables by `analysis/pipeline.py`:
 
-![Star schema of the Power BI model: the fact table invoices, 43,807 rows, in the middle, with the dimensions customers, 5,832 rows, and Date, 1,095 rows. invoices.customer_id links to customers.customer_id and invoices.invoice_date to Date.Date, each one to many.](docs/star-schema.drawio.svg)
+![Data model of the Power BI report: the fact tables Invoice (43,807 rows) and Cohort Activity (25,482 rows) in the middle with Customer (5,832 rows) between them, Date above, and Country, Segment, R Score, F Score, M Score and Invoice Type around them. Eleven one-to-many relationships, one inactive (cohort month).](docs/star-schema.drawio.svg)
 
 ## 🗂️ Data
 

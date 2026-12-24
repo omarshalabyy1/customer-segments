@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/1.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU09",
+      "reportVersionAtImport": "5.68",
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "CustomerSegmentsTheme.json",
+      "reportVersionAtImport": "5.68",
+      "type": "RegisteredResources"
+    }
+  },
+  "layoutOptimization": "None",
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU09",
+          "path": "BaseThemes/CY26SU09.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "CustomerSegmentsTheme.json",
+          "path": "CustomerSegmentsTheme.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "bg_pg00Home.png",
+          "path": "bg_pg00Home.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg01Overview.png",
+          "path": "bg_pg01Overview.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg02Groups.png",
+          "path": "bg_pg02Groups.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg03AtRisk.png",
+          "path": "bg_pg03AtRisk.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg04Scores.png",
+          "path": "bg_pg04Scores.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg05Return.png",
+          "path": "bg_pg05Return.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "defaultFilterActionIsDataFilter": true,
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true
+  }
+}

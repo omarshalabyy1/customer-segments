@@ -1,0 +1,40 @@
+/// The frequency score of a customer, 1 to 4, by quarters of customers. One of the three scores that make the groups.
+table 'F Score'
+	lineageTag: a6c0743c-2ef7-59d3-9fe6-ddd81bd4dbbf
+
+	/// Surrogate key of the frequency score (equal to the score, 1 to 4).
+	column 'F Score Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: c685648d-b1e0-5fdb-97b0-8012d7bc211f
+		summarizeBy: none
+		sourceColumn: F Score Key
+
+	/// Frequency score from 1 (worst quarter of customers) to 4 (best quarter).
+	column 'F Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: db281190-d41b-5d07-bba8-871c762eb7bf
+		summarizeBy: none
+		sourceColumn: F Score
+
+	/// What the score means in this data: the lowest and highest number of orders among customers with this score.
+	column 'F Range'
+		dataType: string
+		lineageTag: f81676e6-d96f-53ee-8dfe-d6c30e39c5b6
+		sortByColumn: 'F Score Key'
+		summarizeBy: none
+		sourceColumn: F Range
+
+	partition 'F Score' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_f_score.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"f_score_key", Int64.Type}, {"f_score", Int64.Type}, {"f_range", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"f_score_key", "F Score Key"}, {"f_score", "F Score"}, {"f_range", "F Range"}})
+				in
+				    Renamed

@@ -1,0 +1,32 @@
+/// The five customer groups made from the three scores. A customer is in one group only, so no bridge table is needed.
+table Segment
+	lineageTag: fcc046c1-7f0e-5f3f-b886-81501fb8f9ed
+
+	/// Surrogate key of the group, 1 to 5 in the order the groups are shown (best first). Sorts the Segment column.
+	column 'Segment Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: c5ba60d9-3c29-57f9-a1ad-4edececa3729
+		summarizeBy: none
+		sourceColumn: Segment Key
+
+	/// The group a customer belongs to: Champions, Loyal, New, At risk or Lost. Each customer is in exactly one group.
+	column Segment
+		dataType: string
+		lineageTag: 3ebe81f5-2130-53b3-91f6-5ccecc995156
+		sortByColumn: 'Segment Key'
+		summarizeBy: none
+		sourceColumn: Segment
+
+	partition Segment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_segment.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"segment_key", Int64.Type}, {"segment", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"segment_key", "Segment Key"}, {"segment", "Segment"}})
+				in
+				    Renamed

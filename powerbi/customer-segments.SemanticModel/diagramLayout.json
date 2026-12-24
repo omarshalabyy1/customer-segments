@@ -1,0 +1,165 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 349.6,
+            "y": 597.0
+          },
+          "nodeIndex": "Invoice",
+          "nodeLineageTag": "ca4d353b-eb3a-50ee-971a-e5f47d24e14a",
+          "size": {
+            "height": 220,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1113.2,
+            "y": 627.0
+          },
+          "nodeIndex": "Cohort Activity",
+          "nodeLineageTag": "9ef13e54-5a55-5617-9ea1-6fc8e658dc6b",
+          "size": {
+            "height": 168,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 809.6,
+            "y": 165.0
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "e1e600e4-b7b1-580d-8392-99153957fcec",
+          "size": {
+            "height": 168,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 809.6,
+            "y": 507.0
+          },
+          "nodeIndex": "Customer",
+          "nodeLineageTag": "f43b8540-7182-5c89-ac20-92be20069375",
+          "size": {
+            "height": 376,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 276.0,
+            "y": 1050.0
+          },
+          "nodeIndex": "Country",
+          "nodeLineageTag": "9aa86bef-8a93-5336-bffc-9ae4489bba26",
+          "size": {
+            "height": 116,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 542.8,
+            "y": 1050.0
+          },
+          "nodeIndex": "Segment",
+          "nodeLineageTag": "fcc046c1-7f0e-5f3f-b886-81501fb8f9ed",
+          "size": {
+            "height": 116,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 809.6,
+            "y": 1050.0
+          },
+          "nodeIndex": "R Score",
+          "nodeLineageTag": "0fa0bc27-6cfe-5da0-b08e-08f98311fd4e",
+          "size": {
+            "height": 142,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1076.4,
+            "y": 1050.0
+          },
+          "nodeIndex": "F Score",
+          "nodeLineageTag": "a6c0743c-2ef7-59d3-9fe6-ddd81bd4dbbf",
+          "size": {
+            "height": 142,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1343.2,
+            "y": 1050.0
+          },
+          "nodeIndex": "M Score",
+          "nodeLineageTag": "596afc62-f912-5b2c-b001-cd024569c9ef",
+          "size": {
+            "height": 142,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 36.8,
+            "y": 657.0
+          },
+          "nodeIndex": "Invoice Type",
+          "nodeLineageTag": "1953cd94-ed9d-5275-9c83-233a3f2a44e2",
+          "size": {
+            "height": 116,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 36.8,
+            "y": 1050.0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "876f9508-301d-5c37-ac01-e4254d68a4f3",
+          "size": {
+            "height": 90,
+            "width": 234
+          },
+          "zIndex": 11
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 50,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

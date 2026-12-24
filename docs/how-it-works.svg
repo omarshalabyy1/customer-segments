@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280" role="img" aria-label="How it works, in six layers: 01 Bronze layer, the invoice file as received, every line of both yearly sheets; 02 Silver layer, duplicates, unknown customers and fees out, one row per invoice; 03 Gold layer, recency, frequency and spend each scored 1 to 4, five groups and the at-risk call list; 04 Semantic layer, invoices.csv and customers.csv, the two tables Power BI loads; 05 Analytical layer, cohorts and 14 DAX measures; 06 Reporting layer, a Power BI page per group with who to call first.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280" role="img" aria-label="How it works, in six layers: 01 Bronze layer, the invoice file as received, every line of both yearly sheets; 02 Silver layer, duplicates, unknown customers and fees out, one row per invoice; 03 Gold layer, recency, frequency and spend each scored 1 to 4, five groups and the at-risk call list; 04 Semantic layer, invoices.csv and customers.csv, which analysis/pipeline.py turns into the 9 model tables Power BI loads; 05 Analytical layer, cohorts and 18 DAX measures; 06 Reporting layer, six Power BI pages ending with who to call first.">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#64748B"/>
@@ -48,22 +48,22 @@
   <path d="M498 114 a14 14 0 0 1 14 -14 h120 a14 14 0 0 1 14 14 v24 h-148 Z" fill="#14B8A6"/>
   <text x="510" y="124" class="num" style="fill:#0B1220">04</text><text x="534" y="124" class="layer" style="fill:#0B1220">Semantic layer</text>
   <text x="510" y="162" class="desc">invoices.csv and</text>
-  <text x="510" y="181" class="desc">customers.csv, the</text>
-  <text x="510" y="200" class="desc">two tables Power BI</text>
-  <text x="510" y="219" class="desc">loads</text>
+  <text x="510" y="181" class="desc">customers.csv; the</text>
+  <text x="510" y="200" class="desc">pipeline writes the</text>
+  <text x="510" y="219" class="desc">9 model tables</text>
   <path d="M490 195 H498" class="edge" marker-end="url(#arrow)"/>
   <rect x="654" y="100" width="148" height="150" rx="14" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.6"/>
   <path d="M654 114 a14 14 0 0 1 14 -14 h120 a14 14 0 0 1 14 14 v24 h-148 Z" fill="#A855F7"/>
   <text x="666" y="124" class="num" style="fill:#FFFFFF">05</text><text x="690" y="124" class="layer" style="fill:#FFFFFF">Analytical layer</text>
   <text x="666" y="162" class="desc">Cohorts: who comes</text>
-  <text x="666" y="181" class="desc">back; 14 DAX</text>
+  <text x="666" y="181" class="desc">back; 18 DAX</text>
   <text x="666" y="200" class="desc">measures</text>
   <path d="M646 195 H654" class="edge" marker-end="url(#arrow)"/>
   <rect x="810" y="100" width="148" height="150" rx="14" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.6"/>
   <path d="M810 114 a14 14 0 0 1 14 -14 h120 a14 14 0 0 1 14 14 v24 h-148 Z" fill="#22C55E"/>
   <text x="822" y="124" class="num" style="fill:#0B1220">06</text><text x="846" y="124" class="layer" style="fill:#0B1220">Reporting layer</text>
-  <text x="822" y="162" class="desc">A Power BI page per</text>
-  <text x="822" y="181" class="desc">group, with who to</text>
-  <text x="822" y="200" class="desc">call first</text>
+  <text x="822" y="162" class="desc">Six Power BI pages:</text>
+  <text x="822" y="181" class="desc">revenue, groups,</text>
+  <text x="822" y="200" class="desc">who to call first</text>
   <path d="M802 195 H810" class="edge" marker-end="url(#arrow)"/>
 </svg>

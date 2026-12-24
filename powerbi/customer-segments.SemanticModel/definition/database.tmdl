@@ -1,0 +1,2 @@
+database 'customer-segments'
+	compatibilityLevel: 1601

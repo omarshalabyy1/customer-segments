@@ -1,0 +1,52 @@
+/// Calendar: one row per day, marked as the date table. Invoices join on the day; Cohort Activity joins on a month start twice: activity month (active) and cohort month (inactive).
+table Date
+	lineageTag: e1e600e4-b7b1-580d-8392-99153957fcec
+	dataCategory: Time
+
+	/// Calendar day. The invoice joins on the day, the cohort fact on the first day of a month.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: c16dde7f-531a-5a3b-9b80-239d67669ed8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c946acb-b288-58dd-a515-275028c5552a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	/// Year times 100 plus month. Sorts the Year Month column.
+	column 'Year Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2eb61ccf-90e6-5a75-b044-f037c01e0354
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month Number]
+
+	/// Month and year, for example Dec 2009. On the cohort matrix it is the starting month.
+	column 'Year Month'
+		dataType: string
+		lineageTag: 0a677d66-53a7-521f-9e82-3f467f94ef0c
+		sortByColumn: 'Year Month Number'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+
+	partition Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2009, 1, 1 ), DATE ( 2011, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Year Month Number", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				    "Year Month", FORMAT ( [Date], "mmm yyyy" )
+				)

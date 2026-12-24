@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "customer-segments"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e758b4f4-856b-54b5-94e7-e2c4bb6ee1a4"
+  }
+}

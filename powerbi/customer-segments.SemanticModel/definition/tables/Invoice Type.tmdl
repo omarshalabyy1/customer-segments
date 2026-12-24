@@ -1,0 +1,31 @@
+/// Purchase or return. The revenue measures use it to count purchases and to leave returns out of the average order value.
+table 'Invoice Type'
+	lineageTag: 1953cd94-ed9d-5275-9c83-233a3f2a44e2
+
+	/// Surrogate key of the invoice type.
+	column 'Invoice Type Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 1604e2df-9620-51eb-bc16-37e9a3096c42
+		summarizeBy: none
+		sourceColumn: Invoice Type Key
+
+	/// Purchase, or Return for an invoice that starts with C and carries a negative amount.
+	column 'Invoice Type'
+		dataType: string
+		lineageTag: 331d46e6-badb-5665-a3d8-f4ed927dd45c
+		summarizeBy: none
+		sourceColumn: Invoice Type
+
+	partition 'Invoice Type' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_invoice_type.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"invoice_type_key", Int64.Type}, {"invoice_type", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"invoice_type_key", "Invoice Type Key"}, {"invoice_type", "Invoice Type"}})
+				in
+				    Renamed

@@ -2,3 +2,5 @@ data/input/*
 !data/input/README.md
 .ipynb_checkpoints/
 __pycache__/
+
+output/

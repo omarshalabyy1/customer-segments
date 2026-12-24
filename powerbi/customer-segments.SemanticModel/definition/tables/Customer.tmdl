@@ -1,0 +1,116 @@
+/// The customers who were scored, with their orders, spend and last purchase. Belongs to a country, a group and one score each for recency, frequency and spend.
+table Customer
+	lineageTag: f43b8540-7182-5c89-ac20-92be20069375
+
+	/// Surrogate key of the customer.
+	column 'Customer Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 4ee1f89c-28fc-5f2d-a5aa-a0665e3f5376
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+	/// The shop's customer number, kept as text.
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 3424b845-f938-58e0-adcb-0851a9911183
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	/// Key of the Country this row belongs to. Hidden: use the Country columns instead.
+	column 'Country Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9c824106-875e-59f7-b177-b1b794c9d4c0
+		summarizeBy: none
+		sourceColumn: Country Key
+
+	/// Key of the Segment this row belongs to. Hidden: use the Segment columns instead.
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b7e5036d-4457-5aef-bc2b-91e94ba7131c
+		summarizeBy: none
+		sourceColumn: Segment Key
+
+	/// Key of the R Score this row belongs to. Hidden: use the R Score columns instead.
+	column 'R Score Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1b9b26cc-ef3e-5b90-a6a8-b854b1c90616
+		summarizeBy: none
+		sourceColumn: R Score Key
+
+	/// Key of the F Score this row belongs to. Hidden: use the F Score columns instead.
+	column 'F Score Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f34e2936-8063-599a-b0a5-3f062fb7c16e
+		summarizeBy: none
+		sourceColumn: F Score Key
+
+	/// Key of the M Score this row belongs to. Hidden: use the M Score columns instead.
+	column 'M Score Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 22dce435-ed28-5739-bfad-e5941dd5efa0
+		summarizeBy: none
+		sourceColumn: M Score Key
+
+	/// Day of the customer's first purchase invoice.
+	column 'First Purchase'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 0a912407-40ea-5715-a864-7375be17fb5a
+		summarizeBy: none
+		sourceColumn: First Purchase
+
+	/// Day of the customer's last purchase invoice.
+	column 'Last Purchase'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 36f829c1-df9e-59e6-9eda-dbb9daa865ed
+		summarizeBy: none
+		sourceColumn: Last Purchase
+
+	/// Days from the last purchase to the day after the last purchase in the data.
+	column 'Days Since Last Order'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 90c87eb2-e2fa-56d2-b666-feea64eb9277
+		summarizeBy: none
+		sourceColumn: Days Since Last Order
+
+	/// Number of purchase invoices of the customer.
+	column Orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3f072c22-b667-5eb8-aa46-0095e1e46a1e
+		summarizeBy: none
+		sourceColumn: Orders
+
+	/// Purchases minus returns over the whole period, in pounds: the basis of the spend score. Summed over all customers it equals Revenue.
+	column 'Lifetime Spend'
+		dataType: decimal
+		formatString: "GBP "#,0.00
+		lineageTag: ac7c3f9d-0907-52d5-af4f-1dfe57493bce
+		summarizeBy: none
+		sourceColumn: Lifetime Spend
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_customer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_key", Int64.Type}, {"customer_id", type text}, {"country_key", Int64.Type}, {"segment_key", Int64.Type}, {"r_score_key", Int64.Type}, {"f_score_key", Int64.Type}, {"m_score_key", Int64.Type}, {"first_purchase", type date}, {"last_purchase", type date}, {"days_since_last_order", Int64.Type}, {"orders", Int64.Type}, {"lifetime_spend", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"customer_key", "Customer Key"}, {"customer_id", "Customer ID"}, {"country_key", "Country Key"}, {"segment_key", "Segment Key"}, {"r_score_key", "R Score Key"}, {"f_score_key", "F Score Key"}, {"m_score_key", "M Score Key"}, {"first_purchase", "First Purchase"}, {"last_purchase", "Last Purchase"}, {"days_since_last_order", "Days Since Last Order"}, {"orders", "Orders"}, {"lifetime_spend", "Lifetime Spend"}})
+				in
+				    Renamed

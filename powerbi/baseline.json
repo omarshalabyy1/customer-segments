@@ -1,0 +1,131 @@
+{
+  "customers": 5832,
+  "invoices": 43807,
+  "purchase_invoices": 36573,
+  "return_invoices": 7234,
+  "revenue_net": 16361570.13,
+  "purchase_revenue": 17062036.37,
+  "returns_amount": -700466.24,
+  "average_order_value": 466.52,
+  "repeat_customers": 4233,
+  "repeat_customers_pct": 72.6,
+  "at_risk_customers": 631,
+  "at_risk_revenue": 1978042,
+  "median_days_since_last_order": 96.0,
+  "median_orders": 3.0,
+  "median_spend": 844,
+  "uk_customers": 5319,
+  "countries": 41,
+  "segments": {
+    "Champions": {
+      "customers": 1772,
+      "customer_share_pct": 30.4,
+      "revenue": 12619473,
+      "revenue_share_pct": 77.1,
+      "median_days_since_last_order": 22.0,
+      "median_orders": 9.0,
+      "median_spend": 3102
+    },
+    "Loyal": {
+      "customers": 779,
+      "customer_share_pct": 13.4,
+      "revenue": 551754,
+      "revenue_share_pct": 3.4,
+      "median_days_since_last_order": 30,
+      "median_orders": 3,
+      "median_spend": 653
+    },
+    "New": {
+      "customers": 364,
+      "customer_share_pct": 6.2,
+      "revenue": 136347,
+      "revenue_share_pct": 0.8,
+      "median_days_since_last_order": 45.5,
+      "median_orders": 1.0,
+      "median_spend": 266
+    },
+    "At risk": {
+      "customers": 631,
+      "customer_share_pct": 10.8,
+      "revenue": 1978042,
+      "revenue_share_pct": 12.1,
+      "median_days_since_last_order": 226,
+      "median_orders": 6,
+      "median_spend": 1972
+    },
+    "Lost": {
+      "customers": 2286,
+      "customer_share_pct": 39.2,
+      "revenue": 1075954,
+      "revenue_share_pct": 6.6,
+      "median_days_since_last_order": 396.0,
+      "median_orders": 1.0,
+      "median_spend": 341
+    }
+  },
+  "revenue_last_three_months": {
+    "2011-10": 961966,
+    "2011-11": 1112796,
+    "2011-12": 338152
+  },
+  "biggest_customer_per_segment": {
+    "Champions": {
+      "customer_id": "18102",
+      "country": "United Kingdom",
+      "last_order": "2011-12-09",
+      "days_since": 1,
+      "orders": 145,
+      "spend": 578408.64
+    },
+    "Loyal": {
+      "customer_id": "13365",
+      "country": "United Kingdom",
+      "last_order": "2011-11-06",
+      "days_since": 34,
+      "orders": 2,
+      "spend": 2164.32
+    },
+    "New": {
+      "customer_id": "12752",
+      "country": "Norway",
+      "last_order": "2011-09-19",
+      "days_since": 82,
+      "orders": 1,
+      "spend": 4366.78
+    },
+    "At risk": {
+      "customer_id": "16754",
+      "country": "United Kingdom",
+      "last_order": "2010-12-02",
+      "days_since": 373,
+      "orders": 29,
+      "spend": 54692.82
+    },
+    "Lost": {
+      "customer_id": "13687",
+      "country": "United Kingdom",
+      "last_order": "2010-09-27",
+      "days_since": 439,
+      "orders": 1,
+      "spend": 11880.84
+    }
+  },
+  "cohort_activity_rows": 25482,
+  "cohort_month_0_rows": 5832,
+  "new_customers_back_next_month": {
+    "customers": 4856,
+    "back": 1009,
+    "pct": 20.8
+  },
+  "back_next_month_pct_by_cohort": {
+    "2009-12": 35.1,
+    "2010-01": 21.5,
+    "2011-10": 32.0,
+    "2011-11": 14.2
+  },
+  "customers_who_bought_in_month": {
+    "2009-12": 949,
+    "2011-11": 1658,
+    "2011-12": 613
+  }
+}
