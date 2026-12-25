@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Country"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Country"
                 }
               },
-              "queryRef": "Country.Country",
+              "queryRef": "Customer.Country",
               "nativeQueryRef": "Country"
             }
           ]

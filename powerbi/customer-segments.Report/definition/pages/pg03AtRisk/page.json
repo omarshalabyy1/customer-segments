@@ -79,7 +79,7 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Segment"
+                "Entity": "Customer"
               }
             },
             "Property": "Segment"
@@ -91,7 +91,7 @@
           "From": [
             {
               "Name": "x",
-              "Entity": "Segment",
+              "Entity": "Customer",
               "Type": 0
             }
           ],

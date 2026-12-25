@@ -154,11 +154,11 @@ How the pieces fit: the client's Excel file, the Python notebook, the two CSV fi
 
 The six steps in the order they run, with the counts after one run:
 
-![Data flow in six steps: Source, online_retail_II.xlsx with 1,067,371 lines; Notebook, clean and score + group; Checks, 5 SQL asserts; CSV files, invoices.csv and customers.csv; Pipeline, pipeline.py writes 9 CSV files; Power BI, 11 tables, 18 measures and 6 pages.](docs/data-flow.drawio.svg)
+![Data flow in six steps: Source, online_retail_II.xlsx with 1,067,371 lines; Notebook, clean and score + group; Checks, 5 SQL asserts; CSV files, invoices.csv and customers.csv; Pipeline, pipeline.py writes 4 CSV files; Power BI, 6 tables, 24 measures and 6 pages.](docs/data-flow.drawio.svg)
 
 The model in the Power BI project, built from the two tables by `analysis/pipeline.py`:
 
-![Data model of the Power BI report: the fact tables Invoice (43,807 rows) and Cohort Activity (25,482 rows) in the middle with Customer (5,832 rows) between them, Date above, and Country, Segment, R Score, F Score, M Score and Invoice Type around them. Eleven one-to-many relationships, one inactive (cohort month).](docs/star-schema.drawio.svg)
+![Data model of the Power BI report: the fact tables Invoice (43,807 rows) and Cohort Activity (25,482 rows) in the middle with Customer (5,832 rows) between them, Date above and Invoice Type beside them. A star schema: six one-to-many relationships, one inactive (cohort month); country, segment and the three scores are columns of Customer.](docs/star-schema.drawio.svg)
 
 ## 🗂️ Data
 

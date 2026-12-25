@@ -35,13 +35,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Country"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Country"
                 }
               },
-              "queryRef": "Country.Country",
+              "queryRef": "Customer.Country",
               "nativeQueryRef": "Country"
             },
             {
@@ -102,6 +102,21 @@
               "queryRef": "Customer.Lifetime Spend",
               "nativeQueryRef": "Lifetime Spend",
               "displayName": "Spend"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Spend Bar SVG"
+                }
+              },
+              "queryRef": "_Measures.Spend Bar SVG",
+              "nativeQueryRef": "Spend Bar SVG",
+              "displayName": "Spend bar"
             }
           ]
         }
@@ -149,6 +164,49 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "112D"
+                }
+              }
+            },
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "122D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Spend Bar SVG"
           }
         }
       ]

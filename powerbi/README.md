@@ -42,7 +42,7 @@ Then open `powerbi/customer-segments.pbip`, set the `OutputFolder` parameter if 
 |---|---|
 | [`01-power-query.md`](01-power-query.md) | The queries, one per table: connect, type, keep names |
 | [`02-model.md`](02-model.md) | Grain per table, relationships, the diagram, what was left out and why |
-| [`03-measures.dax`](03-measures.dax) | The 18 measures with format strings and display folders |
+| [`03-measures.dax`](03-measures.dax) | The 24 measures with format strings and display folders |
 | [`04-pages.md`](04-pages.md) | Every visual of every page and the fields it uses |
 | [`05-theme.json`](05-theme.json) | The theme (`python theme.py` writes it from the config) |
 | [`06-checks.md`](06-checks.md) | The numbers each page must show, from `analysis/baseline.py` |

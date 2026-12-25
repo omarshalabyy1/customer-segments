@@ -22,23 +22,3 @@ relationship 5e8682ae-46d7-5a0d-ac92-6fad42b22481
 	isActive: false
 	fromColumn: 'Cohort Activity'.'Cohort Month'
 	toColumn: Date.Date
-
-relationship 96817f14-e720-5b8f-a2e7-0f55b54b0eb9
-	fromColumn: Customer.'Country Key'
-	toColumn: Country.'Country Key'
-
-relationship 90f7fee6-daad-5782-bf1a-4546788774fc
-	fromColumn: Customer.'Segment Key'
-	toColumn: Segment.'Segment Key'
-
-relationship 2adaed0d-2087-5bbe-8df8-942be293ab90
-	fromColumn: Customer.'R Score Key'
-	toColumn: 'R Score'.'R Score Key'
-
-relationship 0f7f0a0e-a2b5-52c2-895c-a0443dcba3d6
-	fromColumn: Customer.'F Score Key'
-	toColumn: 'F Score'.'F Score Key'
-
-relationship 3c73a309-4680-586a-84c9-a81ea4347e10
-	fromColumn: Customer.'M Score Key'
-	toColumn: 'M Score'.'M Score Key'

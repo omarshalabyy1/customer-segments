@@ -76,9 +76,10 @@ for t, n in ((r_score, "r"), (f_score, "f"), (m_score, "m")):
 dim_customer = pd.DataFrame({
     "customer_key": customers["customer_id"].map(customer_key),
     "customer_id": customers["customer_id"],
-    "country_key": customers["country"].map(dict(zip(country["country"], country["country_key"]))),
-    "segment_key": customers["segment_order"],
-    "r_score_key": customers["r_score"], "f_score_key": customers["f_score"], "m_score_key": customers["m_score"],
+    "country": customers["country"],
+    "segment_key": customers["segment_order"], "segment": customers["segment"],
+    **{k: v for t, n in ((r_score, "r"), (f_score, "f"), (m_score, "m")) for k, v in (
+        (f"{n}_score", customers[f"{n}_score"]), (f"{n}_range", customers[f"{n}_score"].map(dict(zip(t[f"{n}_score"], t[f"{n}_range"])))))},
     "first_purchase": customers["first_purchase"].dt.date, "last_purchase": customers["last_purchase"].dt.date,
     "days_since_last_order": customers["recency_days"], "orders": customers["orders"], "lifetime_spend": customers["spend"].round(2),
 }).sort_values("customer_key")
@@ -109,14 +110,13 @@ need(int((fact_cohort["months_since_first_purchase"] == 0).sum()) == len(custome
      "a customer has no purchase in the starting month, so month 0 would not equal the cohort size")
 
 # ---------------------------------------------------------------- keys and totals
-tables = {"fact_invoice": fact_invoice, "fact_cohort_activity": fact_cohort, "dim_customer": dim_customer, "dim_country": country,
-          "dim_segment": segment, "dim_r_score": r_score, "dim_f_score": f_score, "dim_m_score": m_score, "dim_invoice_type": invoice_type}
+# country, segment and the three scores are columns of Customer, not tables of their own (star schema: one hop from a fact)
+tables = {"fact_invoice": fact_invoice, "fact_cohort_activity": fact_cohort, "dim_customer": dim_customer, "dim_invoice_type": invoice_type}
 need(fact_invoice["invoice_key"].is_unique and dim_customer["customer_key"].is_unique, "a surrogate key repeats")
 for fact, col, dim, dcol in [(fact_invoice, "customer_key", dim_customer, "customer_key"), (fact_invoice, "invoice_type_key", invoice_type, "invoice_type_key"),
-                             (fact_cohort, "customer_key", dim_customer, "customer_key"), (dim_customer, "country_key", country, "country_key"),
-                             (dim_customer, "segment_key", segment, "segment_key"), (dim_customer, "r_score_key", r_score, "r_score_key"),
-                             (dim_customer, "f_score_key", f_score, "f_score_key"), (dim_customer, "m_score_key", m_score, "m_score_key")]:
+                             (fact_cohort, "customer_key", dim_customer, "customer_key")]:
     need(fact[col].notna().all() and fact[col].isin(dim[dcol]).all(), f"{col} has a missing or unknown key")
+need(dim_customer.notna().all().all(), "Customer has an empty attribute")
 need(not fact_cohort.duplicated(["customer_key", "months_since_first_purchase"]).any(), "Cohort Activity has two rows for one customer and month")
 need(round(fact_invoice["amount"].sum() - invoices["amount"].sum(), 2) == 0, "invoice amount total differs from invoices.csv")
 need(round(dim_customer["lifetime_spend"].sum() - fact_invoice["amount"].sum(), 2) == 0, "customer spend total differs from invoice amount total")
@@ -124,13 +124,14 @@ need(fact_cohort["activity_month"].min() >= pd.Timestamp(cfg["report"]["date_sta
      and invoices["invoice_date"].max().date() <= pd.Timestamp(cfg["report"]["date_end"]).date(), "a date falls outside report.date_start to report.date_end")
 
 OUT.mkdir(exist_ok=True)
+for stale in ("dim_country", "dim_segment", "dim_r_score", "dim_f_score", "dim_m_score"):  # folded into dim_customer
+    (OUT / f"{stale}.csv").unlink(missing_ok=True)
 for name, frame in tables.items():
     frame.to_csv(OUT / f"{name}.csv", index=False, encoding="utf-8", lineterminator="\n")
 
 d0, d1 = pd.Timestamp(cfg["report"]["date_start"]), pd.Timestamp(cfg["report"]["date_end"])
 numbers = {
-    "table_rows": {"Invoice": len(fact_invoice), "Cohort Activity": len(fact_cohort), "Customer": len(dim_customer), "Country": len(country),
-                   "Segment": len(segment), "R Score": len(r_score), "F Score": len(f_score), "M Score": len(m_score),
+    "table_rows": {"Invoice": len(fact_invoice), "Cohort Activity": len(fact_cohort), "Customer": len(dim_customer),
                    "Invoice Type": len(invoice_type), "Date": (d1 - d0).days + 1, "_Measures": 0},
     "control_totals": {"revenue_net": round(float(fact_invoice["amount"].sum()), 2), "customers": len(dim_customer),
                        "invoices": len(fact_invoice), "customer_spend_total": round(float(dim_customer["lifetime_spend"].sum()), 2)},

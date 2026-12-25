@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Segment"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Segment"
                 }
               },
-              "queryRef": "Segment.Segment",
+              "queryRef": "Customer.Segment",
               "nativeQueryRef": "Segment"
             },
             {
@@ -88,6 +88,21 @@
               "queryRef": "_Measures.Revenue Share %",
               "nativeQueryRef": "Revenue Share %",
               "displayName": "Share of revenue"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Revenue Share Bar SVG"
+                }
+              },
+              "queryRef": "_Measures.Revenue Share Bar SVG",
+              "nativeQueryRef": "Revenue Share Bar SVG",
+              "displayName": "Share bar"
             },
             {
               "field": {
@@ -159,7 +174,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Segment"
+                    "Entity": "Customer"
                   }
                 },
                 "Property": "Segment"
@@ -195,6 +210,49 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "112D"
+                }
+              }
+            },
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "122D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Revenue Share Bar SVG"
           }
         }
       ]

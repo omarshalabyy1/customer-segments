@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Segment"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Segment"
                 }
               },
-              "queryRef": "Segment.Segment",
+              "queryRef": "Customer.Segment",
               "nativeQueryRef": "Segment"
             }
           ]
@@ -138,7 +138,7 @@
                 "From": [
                   {
                     "Name": "x",
-                    "Entity": "Segment",
+                    "Entity": "Customer",
                     "Type": 0
                   }
                 ],

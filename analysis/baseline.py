@@ -39,12 +39,10 @@ def from_source():
 
 def from_model():
     """The same three lists, rebuilt by joining the model tables on their surrogate keys."""
-    country = {r["country_key"]: r["country"] for r in read(OUT / "dim_country.csv")}
-    segment = {r["segment_key"]: r["segment"] for r in read(OUT / "dim_segment.csv")}
     itype = {r["invoice_type_key"]: r["invoice_type"] for r in read(OUT / "dim_invoice_type.csv")}
     cust, by_key = [], {}
     for r in read(OUT / "dim_customer.csv"):
-        c = {"id": r["customer_id"], "country": country[r["country_key"]], "segment": segment[r["segment_key"]], "orders": int(r["orders"]),
+        c = {"id": r["customer_id"], "country": r["country"], "segment": r["segment"], "orders": int(r["orders"]),
              "spend": float(r["lifetime_spend"]), "days": int(r["days_since_last_order"]), "last": r["last_purchase"], "cohort": None}
         cust.append(c)
         by_key[r["customer_key"]] = c
@@ -155,7 +153,7 @@ Every table loaded must have exactly these rows: see `numbers.json` (`table_rows
 | C5 | Customers who came back (`Repeat Customers %`) | {b['repeat_customers_pct']}% ({b['repeat_customers']:,} customers with two or more purchase invoices) |
 | C6 | Good customers at risk (`At-Risk Customers`) | {b['at_risk_customers']:,} |
 | C7 | Revenue from at-risk customers (`At-Risk Revenue`) | {fmt(b['at_risk_revenue'])} |
-| C8 | Revenue by month, last three columns of the column chart | {m3} (the data stops on 9 December 2011) |
+| C8 | Revenue by month, last three months of the area chart | {m3} (the data stops on 9 December 2011) |
 
 **C9** The five groups (bar chart and table, one row per group; `Customers`, `Customer Share %`, `Revenue`, `Revenue Share %`, medians):
 
@@ -199,7 +197,7 @@ Every table loaded must have exactly these rows: see `numbers.json` (`table_rows
 
 | Symptom | Likely cause |
 |---|---|
-| Every share shows 100% | The share measure does not clear the filter on the `Segment` table (`REMOVEFILTERS ( Segment )`) |
+| Every share shows 100% | The share measure does not clear both segment columns (`REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] )`) |
 | Every cell of the cohort matrix shows 100% or the cohort size changes by column | `Cohort Size` does not set `Months Since First Purchase` to 0, or a relationship is both directions |
 | The cohort matrix rows are empty | `Cohort Activity[Cohort Month]` to `Date[Date]` is missing, or `USERELATIONSHIP` is missing in the Cohort measures |
 | Revenue or dates wrong by 100 times or not loading | The `"en-US"` culture is missing from the Changed Type step |

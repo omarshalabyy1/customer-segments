@@ -8,17 +8,12 @@ model Model
 		returnErrorValuesAsNull
 
 annotation __PBI_TimeIntelligenceEnabled = 0
-annotation PBI_QueryOrder = ["OutputFolder", "Invoice", "Cohort Activity", "Date", "Customer", "Country", "Segment", "R Score", "F Score", "M Score", "Invoice Type", "_Measures"]
+annotation PBI_QueryOrder = ["OutputFolder", "Invoice", "Cohort Activity", "Date", "Customer", "Invoice Type", "_Measures"]
 
 ref table Invoice
 ref table 'Cohort Activity'
 ref table Date
 ref table Customer
-ref table Country
-ref table Segment
-ref table 'R Score'
-ref table 'F Score'
-ref table 'M Score'
 ref table 'Invoice Type'
 ref table _Measures
 ref expression OutputFolder

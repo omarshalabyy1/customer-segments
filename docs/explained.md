@@ -79,10 +79,10 @@ Run in this order (the commands are in the README's "Run it" section). There is 
 | 7 | cells 17 and 18 | Analytical layer: cohorts, how many of each month's new customers come back. Draws `cohorts.png`. |
 | 8 | cell 20 | Recomputes the key numbers in SQL with DuckDB. If any differs, the notebook stops. This check is not a layer. |
 | 9 | cell 22 | Semantic layer: writes `data/invoices.csv` and `data/customers.csv`, the two files the pipeline reads. |
-| 10 | `analysis/pipeline.py` | Turns those two files into one clean CSV per Power BI table in `output/` (nine files), each dimension with a whole-number key. It stops if a key is missing or a total differs, and writes the row counts to `numbers.json`. |
-| 11 | `analysis/baseline.py` | Works out the headline numbers from the two source files, then again from the nine model files, and fails if they differ. `--write` saves `powerbi/baseline.json` and the page checks `powerbi/06-checks.md`. |
+| 10 | `analysis/pipeline.py` | Turns those two files into one clean CSV per Power BI table in `output/` (four files), each dimension with a whole-number key. It stops if a key is missing or a total differs, and writes the row counts to `numbers.json`. |
+| 11 | `analysis/baseline.py` | Works out the headline numbers from the two source files, then again from the four model files, and fails if they differ. `--write` saves `powerbi/baseline.json` and the page checks `powerbi/06-checks.md`. |
 | 12 | `theme.py` | Writes the Power BI theme (`powerbi/05-theme.json`) from the colours in `client.yaml`. |
-| 13 | `powerbi/` | The Power BI project `customer-segments.pbip` (model as TMDL, report as PBIR) and `build_pbip.py`, which writes it: 11 tables, 11 relationships, 18 measures (the rest of the Analytical layer), six pages (the Reporting layer). `06-checks.md` lists the numbers each page must show. It has not been opened in Power BI Desktop yet. |
+| 13 | `powerbi/` | The Power BI project `customer-segments.pbip` (model as TMDL, report as PBIR) and `build_pbip.py`, which writes it: 6 tables, 6 relationships, 24 measures (the rest of the Analytical layer), six pages (the Reporting layer). `06-checks.md` lists the numbers each page must show. It has not been opened in Power BI Desktop yet. |
 
 ### The two questions
 
@@ -164,9 +164,9 @@ The other three groups, from the same cells: **Loyal** 779 customers (13.4%) wit
 | **4 charts** | data-flow.svg | `data-health.png`, `segments.png`, `at-risk.png`, `cohorts.png`. |
 | **6 pages** | data-flow.svg, data-flow.drawio.svg, architecture.drawio.svg | Home, Revenue, Groups, At risk, Scores and Return, as listed in `pages.json` of the report. |
 | **1,095 days** | star-schema.drawio.svg, data-flow.svg | Rows in the DAX Date table: 1 Jan 2009 to 31 Dec 2011 (365 + 365 + 365), the whole years set in `config/client.yaml` (`report.date_start`, `report.date_end`) around the data's 1 Dec 2009 to 9 Dec 2011, returns included. Worked out here; the table is built in Power BI. |
-| **18 measures, in 3 display folders** | data-flow.svg, data-flow.drawio.svg | Counted in `powerbi/03-measures.dax`: 7 in Customers, 6 in Revenue, 5 in Cohorts. |
-| **11 tables, 11 relationships** | star-schema.drawio.svg, data-flow.drawio.svg | Counted in `numbers.json` (`table_rows`) and `powerbi/02-model.md`. One relationship is inactive: the cohort month. |
-| **9 CSV files** | data-flow.svg, data-flow.drawio.svg, architecture.drawio.svg | What `analysis/pipeline.py` writes to `output/`: every table except `Date` (DAX) and `_Measures`. |
+| **24 measures, in 5 display folders** | data-flow.svg, data-flow.drawio.svg | Counted in `powerbi/03-measures.dax`: 7 in Customers, 8 in Revenue, 5 in Cohorts, 2 in Analytics, 2 in SVG. |
+| **6 tables, 6 relationships** | star-schema.drawio.svg, data-flow.drawio.svg | Counted in `numbers.json` (`table_rows`) and `powerbi/02-model.md`. One relationship is inactive: the cohort month. |
+| **4 CSV files** | data-flow.svg, data-flow.drawio.svg, architecture.drawio.svg | What `analysis/pipeline.py` writes to `output/`: every table except `Date` (DAX) and `_Measures`. |
 | **25,482** | star-schema.drawio.svg | Rows in `Cohort Activity`: one per customer and month since the first purchase in which the customer bought (`numbers.json`). |
 | **Crow's foot and bar** | star-schema.drawio.svg | The bar is the one side and the crow's foot the many side: one customer, one day or one group links to many rows. |
 | **Customer 16754, GBP 54,692.82, 373 days** | at-risk.png, top bar | The biggest at-risk customer: 29 orders, last one on 2 Dec 2010. Cell 15. |

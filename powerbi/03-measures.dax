@@ -10,7 +10,7 @@ COUNTROWS ( Customer )
 // This group's customers as a share of all customers. The country filter still applies; the group filter is lifted. Format: 0.0%
 Customer Share % =
 VAR _here = [Customers]
-VAR _all = CALCULATE ( [Customers], REMOVEFILTERS ( Segment ) )
+VAR _all = CALCULATE ( [Customers], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ) )
 RETURN
     DIVIDE ( _here, _all )
 
@@ -34,7 +34,7 @@ RETURN
 
 // Good customers who stopped buying. Always the At risk group, whatever group is chosen; the country filter still applies. Format: #,0
 At-Risk Customers =
-CALCULATE ( [Customers], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
+CALCULATE ( [Customers], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ), Customer[Segment] = "At risk" )
 
 // ===== Display folder: Revenue
 
@@ -42,10 +42,14 @@ CALCULATE ( [Customers], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk"
 Revenue =
 SUM ( Invoice[Amount] )
 
+// Revenue in millions of pounds, short enough for a KPI card. Format: #,0.0
+Revenue Card =
+[Revenue]
+
 // This group's revenue as a share of all revenue. The country filter still applies; the group filter is lifted. Format: 0.0%
 Revenue Share % =
 VAR _here = [Revenue]
-VAR _all = CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ) )
+VAR _all = CALCULATE ( [Revenue], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ) )
 RETURN
     DIVIDE ( _here, _all )
 
@@ -61,9 +65,13 @@ CALCULATE ( COUNTROWS ( Invoice ), 'Invoice Type'[Invoice Type] = "Purchase" )
 Average Order Value =
 DIVIDE ( [Purchase Revenue], [Purchase Invoices] )
 
+// Revenue at stake, shown in millions on a KPI card. Format: #,0.00
+At-Risk Revenue Card =
+[At-Risk Revenue]
+
 // What the at-risk customers have spent so far: the revenue at stake. The country filter still applies. Format: "GBP "#,0
 At-Risk Revenue =
-CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
+CALCULATE ( [Revenue], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ), Customer[Segment] = "At risk" )
 
 // ===== Display folder: Cohorts
 
@@ -112,3 +120,40 @@ VAR _started =
     )
 RETURN
     DIVIDE ( _back, _started )
+
+// ===== Display folder: Analytics
+
+// Median of the monthly revenue in the current filter: the dashed line on the revenue-by-month chart. Format: "GBP "#,0
+Median Monthly Revenue =
+MEDIANX ( FILTER ( VALUES ( 'Date'[Year Month] ), NOT ISBLANK ( [Revenue] ) ), [Revenue] )
+
+// Median of the monthly active customers in the current filter: the dashed line on the customers-by-month chart. Format: #,0
+Median Monthly Active Customers =
+MEDIANX ( FILTER ( VALUES ( 'Date'[Year Month] ), NOT ISBLANK ( [Active Customers] ) ), [Active Customers] )
+
+// ===== Display folder: SVG
+
+// Share of revenue as a bar.
+Revenue Share Bar SVG =
+VAR _share = [Revenue Share %]
+VAR _bar = ROUND ( MIN ( MAX ( _share, 0 ), 1 ) * 110, 0 )
+RETURN
+    IF (
+        NOT ISBLANK ( _share ),
+        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='14'><rect x='0' y='3' width='110' height='8' rx='4' fill='%23E5E7EB'/><rect x='0' y='3' width='"
+            & _bar & "' height='8' rx='4' fill='%232563EB'/></svg>"
+    )
+
+// The customer's lifetime spend as a bar against the biggest spend in the list.
+Spend Bar SVG =
+VAR _share = DIVIDE (
+    SELECTEDVALUE ( Customer[Lifetime Spend] ),
+    CALCULATE ( MAX ( Customer[Lifetime Spend] ), ALLSELECTED ( Customer ) )
+)
+VAR _bar = ROUND ( MIN ( MAX ( _share, 0 ), 1 ) * 110, 0 )
+RETURN
+    IF (
+        NOT ISBLANK ( _share ),
+        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='14'><rect x='0' y='3' width='110' height='8' rx='4' fill='%23E5E7EB'/><rect x='0' y='3' width='"
+            & _bar & "' height='8' rx='4' fill='%232563EB'/></svg>"
+    )

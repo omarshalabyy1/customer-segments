@@ -10,28 +10,28 @@
     "tabOrder": 2001
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "treemap",
     "query": {
       "queryState": {
-        "Category": {
+        "Group": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Country"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Country"
                 }
               },
-              "queryRef": "Country.Country",
+              "queryRef": "Customer.Country",
               "nativeQueryRef": "Country"
             }
           ]
         },
-        "Y": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -70,10 +70,10 @@
       }
     },
     "objects": {
-      "categoryAxis": [
+      "legend": [
         {
           "properties": {
-            "showAxisTitle": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -83,13 +83,13 @@
           }
         }
       ],
-      "valueAxis": [
+      "categoryLabels": [
         {
           "properties": {
-            "showAxisTitle": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             }
@@ -106,46 +106,6 @@
                 }
               }
             }
-          }
-        }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "dataPoint": [
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#C2410C'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Customers"
           }
         }
       ]
@@ -279,7 +239,7 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Country"
+                "Entity": "Customer"
               }
             },
             "Property": "Country"
@@ -298,7 +258,7 @@
                     "From": [
                       {
                         "Name": "e",
-                        "Entity": "Country",
+                        "Entity": "Customer",
                         "Type": 0
                       },
                       {
@@ -343,7 +303,7 @@
             },
             {
               "Name": "e",
-              "Entity": "Country",
+              "Entity": "Customer",
               "Type": 0
             }
           ],

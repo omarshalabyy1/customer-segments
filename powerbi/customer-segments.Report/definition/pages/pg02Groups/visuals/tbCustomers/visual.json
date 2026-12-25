@@ -35,13 +35,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Country"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Country"
                 }
               },
-              "queryRef": "Country.Country",
+              "queryRef": "Customer.Country",
               "nativeQueryRef": "Country"
             },
             {
@@ -108,13 +108,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "R Score"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "R Score"
                 }
               },
-              "queryRef": "R Score.R Score",
+              "queryRef": "Customer.R Score",
               "nativeQueryRef": "R Score",
               "displayName": "R"
             },
@@ -123,13 +123,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "F Score"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "F Score"
                 }
               },
-              "queryRef": "F Score.F Score",
+              "queryRef": "Customer.F Score",
               "nativeQueryRef": "F Score",
               "displayName": "F"
             },
@@ -138,15 +138,30 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "M Score"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "M Score"
                 }
               },
-              "queryRef": "M Score.M Score",
+              "queryRef": "Customer.M Score",
               "nativeQueryRef": "M Score",
               "displayName": "M"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Spend Bar SVG"
+                }
+              },
+              "queryRef": "_Measures.Spend Bar SVG",
+              "nativeQueryRef": "Spend Bar SVG",
+              "displayName": "Spend bar"
             }
           ]
         }
@@ -194,6 +209,49 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "112D"
+                }
+              }
+            },
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "122D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Spend Bar SVG"
           }
         }
       ]

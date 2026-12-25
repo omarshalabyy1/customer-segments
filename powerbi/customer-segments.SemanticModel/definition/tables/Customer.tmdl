@@ -1,4 +1,4 @@
-/// The customers who were scored, with their orders, spend and last purchase. Belongs to a country, a group and one score each for recency, frequency and spend.
+/// The customers who were scored, with their orders, spend and last purchase. Carries its country, its group and one score each for recency, frequency and spend.
 table Customer
 	lineageTag: f43b8540-7182-5c89-ac20-92be20069375
 
@@ -19,16 +19,15 @@ table Customer
 		summarizeBy: none
 		sourceColumn: Customer ID
 
-	/// Key of the Country this row belongs to. Hidden: use the Country columns instead.
-	column 'Country Key'
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: 9c824106-875e-59f7-b177-b1b794c9d4c0
+	/// Country of the customer's invoices. A flat list: the data has no continent or region.
+	column Country
+		dataType: string
+		dataCategory: Country
+		lineageTag: 24183493-a043-540c-9053-9f9173b4ad90
 		summarizeBy: none
-		sourceColumn: Country Key
+		sourceColumn: Country
 
-	/// Key of the Segment this row belongs to. Hidden: use the Segment columns instead.
+	/// Position of the group, 1 to 5 in the order the groups are shown (best first). Sorts the Segment column.
 	column 'Segment Key'
 		dataType: int64
 		isHidden
@@ -37,32 +36,61 @@ table Customer
 		summarizeBy: none
 		sourceColumn: Segment Key
 
-	/// Key of the R Score this row belongs to. Hidden: use the R Score columns instead.
-	column 'R Score Key'
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: 1b9b26cc-ef3e-5b90-a6a8-b854b1c90616
+	/// The group a customer belongs to: Champions, Loyal, New, At risk or Lost. Each customer is in exactly one group.
+	column Segment
+		dataType: string
+		lineageTag: bb1918f9-acaa-5a29-8539-5ecadad9b30c
+		sortByColumn: 'Segment Key'
 		summarizeBy: none
-		sourceColumn: R Score Key
+		sourceColumn: Segment
 
-	/// Key of the F Score this row belongs to. Hidden: use the F Score columns instead.
-	column 'F Score Key'
+	/// Recency score from 1 (worst quarter of customers) to 4 (best quarter).
+	column 'R Score'
 		dataType: int64
-		isHidden
 		formatString: 0
-		lineageTag: f34e2936-8063-599a-b0a5-3f062fb7c16e
+		lineageTag: 3f2691be-bcea-58a4-b568-871b9352bdfc
 		summarizeBy: none
-		sourceColumn: F Score Key
+		sourceColumn: R Score
 
-	/// Key of the M Score this row belongs to. Hidden: use the M Score columns instead.
-	column 'M Score Key'
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: 22dce435-ed28-5739-bfad-e5941dd5efa0
+	/// What the recency score means in this data: the lowest and highest days since the last order among customers with this score.
+	column 'R Range'
+		dataType: string
+		lineageTag: 69d718b8-837b-5a89-a162-fd355a0d447a
+		sortByColumn: 'R Score'
 		summarizeBy: none
-		sourceColumn: M Score Key
+		sourceColumn: R Range
+
+	/// Frequency score from 1 (worst quarter of customers) to 4 (best quarter).
+	column 'F Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c8d1f17-40a7-5d47-a5bf-774e825fca94
+		summarizeBy: none
+		sourceColumn: F Score
+
+	/// What the frequency score means in this data: the lowest and highest number of orders among customers with this score.
+	column 'F Range'
+		dataType: string
+		lineageTag: 5de8c129-cfac-5f22-9507-34bd8d72d72f
+		sortByColumn: 'F Score'
+		summarizeBy: none
+		sourceColumn: F Range
+
+	/// Spend score from 1 (worst quarter of customers) to 4 (best quarter).
+	column 'M Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d4b941f-5319-502c-a645-8db6eeb00386
+		summarizeBy: none
+		sourceColumn: M Score
+
+	/// What the spend score means in this data: the lowest and highest spend among customers with this score.
+	column 'M Range'
+		dataType: string
+		lineageTag: e049e45f-2396-5738-b79c-ef2d1d13708f
+		sortByColumn: 'M Score'
+		summarizeBy: none
+		sourceColumn: M Range
 
 	/// Day of the customer's first purchase invoice.
 	column 'First Purchase'
@@ -110,7 +138,7 @@ table Customer
 				let
 				    Source = Csv.Document(File.Contents(OutputFolder & "dim_customer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_key", Int64.Type}, {"customer_id", type text}, {"country_key", Int64.Type}, {"segment_key", Int64.Type}, {"r_score_key", Int64.Type}, {"f_score_key", Int64.Type}, {"m_score_key", Int64.Type}, {"first_purchase", type date}, {"last_purchase", type date}, {"days_since_last_order", Int64.Type}, {"orders", Int64.Type}, {"lifetime_spend", Currency.Type}}, "en-US"),
-				    Renamed = Table.RenameColumns(Typed, {{"customer_key", "Customer Key"}, {"customer_id", "Customer ID"}, {"country_key", "Country Key"}, {"segment_key", "Segment Key"}, {"r_score_key", "R Score Key"}, {"f_score_key", "F Score Key"}, {"m_score_key", "M Score Key"}, {"first_purchase", "First Purchase"}, {"last_purchase", "Last Purchase"}, {"days_since_last_order", "Days Since Last Order"}, {"orders", "Orders"}, {"lifetime_spend", "Lifetime Spend"}})
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_key", Int64.Type}, {"customer_id", type text}, {"country", type text}, {"segment_key", Int64.Type}, {"segment", type text}, {"r_score", Int64.Type}, {"r_range", type text}, {"f_score", Int64.Type}, {"f_range", type text}, {"m_score", Int64.Type}, {"m_range", type text}, {"first_purchase", type date}, {"last_purchase", type date}, {"days_since_last_order", Int64.Type}, {"orders", Int64.Type}, {"lifetime_spend", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"customer_key", "Customer Key"}, {"customer_id", "Customer ID"}, {"country", "Country"}, {"segment_key", "Segment Key"}, {"segment", "Segment"}, {"r_score", "R Score"}, {"r_range", "R Range"}, {"f_score", "F Score"}, {"f_range", "F Range"}, {"m_score", "M Score"}, {"m_range", "M Range"}, {"first_purchase", "First Purchase"}, {"last_purchase", "Last Purchase"}, {"days_since_last_order", "Days Since Last Order"}, {"orders", "Orders"}, {"lifetime_spend", "Lifetime Spend"}})
 				in
 				    Renamed

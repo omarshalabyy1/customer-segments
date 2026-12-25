@@ -19,17 +19,13 @@ INK, MUTED, LINE = "#0B1220", "#475569", "#475569"
 TYPES = {"int64": "int", "string": "text", "dateTime": "date", "double": "decimal", "decimal": "decimal", "boolean": "bool"}
 FONT = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 13)
 
-# top-left corner of every table. Facts sit in the middle row, Customer between them, Date above, Invoice Type to the left,
-# the five Customer dimensions in a row below it.
+# top-left corner of every table. Facts sit in the middle row, Customer between them, Date above, Invoice Type to the left.
 POS = {"Invoice": (380, 398), "Customer": (880, 338), "Cohort Activity": (1210, 418), "Date": (880, 110), "Invoice Type": (40, 438),
-       "Country": (300, 700), "Segment": (590, 700), "R Score": (880, 700), "F Score": (1170, 700), "M Score": (1460, 700), "_Measures": (40, 700)}
+       "_Measures": (40, 700)}
 # relationship -> (side on the many table, share along that side, side on the one table, share along that side)
 EDGES = {("Invoice", "Customer Key"): ("right", .5, "left", .5), ("Cohort Activity", "Customer Key"): ("left", .5, "right", .5),
          ("Invoice", "Invoice Type Key"): ("left", .5, "right", .5), ("Invoice", "Invoice Date"): ("top", .5, "bottom", .15),
-         ("Cohort Activity", "Activity Month"): ("top", .4, "bottom", .85), ("Cohort Activity", "Cohort Month"): ("top", .75, "right", .5),
-         ("Customer", "Country Key"): ("bottom", .1, "top", .5), ("Customer", "Segment Key"): ("bottom", .3, "top", .5),
-         ("Customer", "R Score Key"): ("bottom", .5, "top", .5), ("Customer", "F Score Key"): ("bottom", .7, "top", .5),
-         ("Customer", "M Score Key"): ("bottom", .9, "top", .5)}
+         ("Cohort Activity", "Activity Month"): ("top", .4, "bottom", .85), ("Cohort Activity", "Cohort Month"): ("top", .75, "right", .5)}
 
 
 def _height(t):

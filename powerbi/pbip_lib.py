@@ -59,6 +59,8 @@ def tmdl_measure(table, m):
     out += ["\t\t\t" + line for line in m["expr"].strip("\n").split("\n")]
     if m.get("fmt"):
         out.append(f"\t\tformatString: {m['fmt']}")
+    if m.get("category"):
+        out.append(f"\t\tdataCategory: {m['category']}")
     out += [f"\t\tdisplayFolder: {m['folder']}", f"\t\tlineageTag: {guid(table + '.m.' + m['name'])}"]
     return "\n".join(out) + "\n"
 

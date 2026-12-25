@@ -20,7 +20,7 @@ table _Measures
 	/// This group's customers as a share of all customers. The country filter still applies; the group filter is lifted.
 	measure 'Customer Share %' =
 			VAR _here = [Customers]
-			VAR _all = CALCULATE ( [Customers], REMOVEFILTERS ( Segment ) )
+			VAR _all = CALCULATE ( [Customers], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ) )
 			RETURN
 			    DIVIDE ( _here, _all )
 		formatString: 0.0%
@@ -59,7 +59,7 @@ table _Measures
 
 	/// Good customers who stopped buying. Always the At risk group, whatever group is chosen; the country filter still applies.
 	measure 'At-Risk Customers' =
-			CALCULATE ( [Customers], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
+			CALCULATE ( [Customers], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ), Customer[Segment] = "At risk" )
 		formatString: #,0
 		displayFolder: Customers
 		lineageTag: 5cf1eb4f-fb23-5889-b90a-d47e64ce0362
@@ -71,22 +71,17 @@ table _Measures
 		displayFolder: Revenue
 		lineageTag: 2ee7bbe0-bbf7-536b-b273-472f5d7f7896
 
-	/// Revenue at stake, shown in millions on a KPI card.
-	measure 'At-Risk Revenue Card' = [At-Risk Revenue]
-		formatString: #,0.00
-		displayFolder: Revenue
-		lineageTag: 2f47646c-c76f-5354-80bd-f803187e7aa9
-
 	/// Revenue in millions of pounds, short enough for a KPI card.
-	measure 'Revenue Card' = [Revenue]
+	measure 'Revenue Card' =
+			[Revenue]
 		formatString: #,0.0
 		displayFolder: Revenue
-		lineageTag: 6fed504a-95b9-5d69-acc7-aae5657cf648
+		lineageTag: 0b0ce0c9-c0ff-5f34-beaf-da7ff06dedec
 
 	/// This group's revenue as a share of all revenue. The country filter still applies; the group filter is lifted.
 	measure 'Revenue Share %' =
 			VAR _here = [Revenue]
-			VAR _all = CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ) )
+			VAR _all = CALCULATE ( [Revenue], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ) )
 			RETURN
 			    DIVIDE ( _here, _all )
 		formatString: 0.0%
@@ -114,9 +109,16 @@ table _Measures
 		displayFolder: Revenue
 		lineageTag: e84cc1fd-7001-5300-8e60-fbbcf7645a39
 
+	/// Revenue at stake, shown in millions on a KPI card.
+	measure 'At-Risk Revenue Card' =
+			[At-Risk Revenue]
+		formatString: #,0.00
+		displayFolder: Revenue
+		lineageTag: 839bf54d-432f-553c-9885-0c4ba4c72064
+
 	/// What the at-risk customers have spent so far: the revenue at stake. The country filter still applies.
 	measure 'At-Risk Revenue' =
-			CALCULATE ( [Revenue], REMOVEFILTERS ( Segment ), Segment[Segment] = "At risk" )
+			CALCULATE ( [Revenue], REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] ), Customer[Segment] = "At risk" )
 		formatString: "GBP "#,0
 		displayFolder: Revenue
 		lineageTag: 179eaa24-1a02-5b2f-8ca9-8d4df9f7f1fc
@@ -181,6 +183,51 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: Cohorts
 		lineageTag: 914226b0-4fe5-5d3a-9ed8-9ca1b6b37993
+
+	/// Median of the monthly revenue in the current filter: the dashed line on the revenue-by-month chart.
+	measure 'Median Monthly Revenue' =
+			MEDIANX ( FILTER ( VALUES ( 'Date'[Year Month] ), NOT ISBLANK ( [Revenue] ) ), [Revenue] )
+		formatString: "GBP "#,0
+		displayFolder: Analytics
+		lineageTag: 70cbcb29-45b7-5f5e-9717-ea4ad34b48de
+
+	/// Median of the monthly active customers in the current filter: the dashed line on the customers-by-month chart.
+	measure 'Median Monthly Active Customers' =
+			MEDIANX ( FILTER ( VALUES ( 'Date'[Year Month] ), NOT ISBLANK ( [Active Customers] ) ), [Active Customers] )
+		formatString: #,0
+		displayFolder: Analytics
+		lineageTag: 7bb31599-1d9a-521a-88d9-7f0765eab12d
+
+	/// Share of revenue as a bar.
+	measure 'Revenue Share Bar SVG' =
+			VAR _share = [Revenue Share %]
+			VAR _bar = ROUND ( MIN ( MAX ( _share, 0 ), 1 ) * 110, 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _share ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='14'><rect x='0' y='3' width='110' height='8' rx='4' fill='%23E5E7EB'/><rect x='0' y='3' width='"
+			            & _bar & "' height='8' rx='4' fill='%232563EB'/></svg>"
+			    )
+		dataCategory: ImageUrl
+		displayFolder: SVG
+		lineageTag: 15197dce-3fce-532b-808a-13488c52dc3f
+
+	/// The customer's lifetime spend as a bar against the biggest spend in the list.
+	measure 'Spend Bar SVG' =
+			VAR _share = DIVIDE (
+			    SELECTEDVALUE ( Customer[Lifetime Spend] ),
+			    CALCULATE ( MAX ( Customer[Lifetime Spend] ), ALLSELECTED ( Customer ) )
+			)
+			VAR _bar = ROUND ( MIN ( MAX ( _share, 0 ), 1 ) * 110, 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _share ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='14'><rect x='0' y='3' width='110' height='8' rx='4' fill='%23E5E7EB'/><rect x='0' y='3' width='"
+			            & _bar & "' height='8' rx='4' fill='%232563EB'/></svg>"
+			    )
+		dataCategory: ImageUrl
+		displayFolder: SVG
+		lineageTag: 0fa81211-ea1d-5bc6-a706-1b26fc1518e8
 
 	partition _Measures = m
 		mode: import

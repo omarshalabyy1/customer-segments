@@ -30,7 +30,7 @@ st = L.Style(brand)
 NAME = "customer-segments"
 REP, SEM = HERE / f"{NAME}.Report", HERE / f"{NAME}.SemanticModel"
 BASE_THEME, CUSTOM_THEME = "CY26SU09", "CustomerSegmentsTheme.json"
-OUTPUT = str((ROOT / "output").resolve()) + "\\"
+OUTPUT = str((ROOT / "output").absolute()) + "\\"
 CUR = cfg["client"]["currency"]
 # one colour per group, from config.client.yaml: 1st champions, 3rd loyal, 6th new, muted lost, danger at risk
 SEG = {"Champions": colours["data"][0], "Loyal": colours["data"][2], "New": colours["data"][5], "At risk": colours["danger"], "Lost": colours["muted"]}
@@ -61,15 +61,11 @@ def fk(name, source, target):
     return col(name, "int64", source, True, "0", INT, desc=f"Key of the {target} this row belongs to. Hidden: use the {target} columns instead.")
 
 
-def score_table(letter, word, what):
+def score_columns(letter, word, what):
     n = letter.upper()
-    return csv_table(f"{n} Score", f"dim_{letter}_score.csv", [
-        key(f"{n} Score Key", f"{letter}_score_key", f"Surrogate key of the {word} score (equal to the score, 1 to 4)."),
-        col(f"{n} Score", "int64", f"{letter}_score", False, "0", INT, desc=f"{word.capitalize()} score from 1 (worst quarter of customers) to 4 (best quarter)."),
-        col(f"{n} Range", "string", f"{letter}_range", False, None, TEXT, sort_by=f"{n} Score Key",
-            desc=f"What the score means in this data: the lowest and highest {what} among customers with this score.")],
-        role="Dimension", grain=f"One row per {word} score (four).",
-        desc=f"The {word} score of a customer, 1 to 4, by quarters of customers. One of the three scores that make the groups.")
+    return [col(f"{n} Score", "int64", f"{letter}_score", False, "0", INT, desc=f"{word.capitalize()} score from 1 (worst quarter of customers) to 4 (best quarter)."),
+            col(f"{n} Range", "string", f"{letter}_range", False, None, TEXT, sort_by=f"{n} Score",
+                desc=f"What the {word} score means in this data: the lowest and highest {what} among customers with this score.")]
 
 
 TABLES = [
@@ -114,11 +110,13 @@ TABLES = [
     csv_table("Customer", "dim_customer.csv", [
         key("Customer Key", "customer_key", "Surrogate key of the customer."),
         col("Customer ID", "string", "customer_id", False, None, TEXT, desc="The shop's customer number, kept as text."),
-        fk("Country Key", "country_key", "Country"),
-        fk("Segment Key", "segment_key", "Segment"),
-        fk("R Score Key", "r_score_key", "R Score"),
-        fk("F Score Key", "f_score_key", "F Score"),
-        fk("M Score Key", "m_score_key", "M Score"),
+        col("Country", "string", "country", False, None, TEXT, category="Country", desc="Country of the customer's invoices. A flat list: the data has no continent or region."),
+        col("Segment Key", "int64", "segment_key", True, "0", INT, desc="Position of the group, 1 to 5 in the order the groups are shown (best first). Sorts the Segment column."),
+        col("Segment", "string", "segment", False, None, TEXT, sort_by="Segment Key",
+            desc="The group a customer belongs to: Champions, Loyal, New, At risk or Lost. Each customer is in exactly one group."),
+        *score_columns("r", "recency", "days since the last order"),
+        *score_columns("f", "frequency", "number of orders"),
+        *score_columns("m", "spend", "spend"),
         col("First Purchase", "dateTime", "first_purchase", False, "d mmm yyyy", DATE, desc="Day of the customer's first purchase invoice."),
         col("Last Purchase", "dateTime", "last_purchase", False, "d mmm yyyy", DATE, desc="Day of the customer's last purchase invoice."),
         col("Days Since Last Order", "int64", "days_since_last_order", False, "#,0", INT, desc="Days from the last purchase to the day after the last purchase in the data."),
@@ -126,21 +124,7 @@ TABLES = [
         col("Lifetime Spend", "decimal", "lifetime_spend", False, GBP_FMT, MONEY,
             desc="Purchases minus returns over the whole period, in pounds: the basis of the spend score. Summed over all customers it equals Revenue.")],
         role="Dimension", grain="One row per scored customer (a customer with an ID and at least one invoice).",
-        desc="The customers who were scored, with their orders, spend and last purchase. Belongs to a country, a group and one score each for recency, frequency and spend."),
-    csv_table("Country", "dim_country.csv", [
-        key("Country Key", "country_key", "Surrogate key of the country, numbered alphabetically."),
-        col("Country", "string", "country", False, None, TEXT, category="Country", desc="Country of the customer's invoices. A flat list: the data has no continent or region to normalize.")],
-        role="Dimension", grain="One row per country that has a scored customer.",
-        desc="Countries of the customers. Filters customers, and through them invoices and cohort activity."),
-    csv_table("Segment", "dim_segment.csv", [
-        key("Segment Key", "segment_key", "Surrogate key of the group, 1 to 5 in the order the groups are shown (best first). Sorts the Segment column."),
-        col("Segment", "string", "segment", False, None, TEXT, sort_by="Segment Key",
-            desc="The group a customer belongs to: Champions, Loyal, New, At risk or Lost. Each customer is in exactly one group.")],
-        role="Dimension", grain="One row per group (five).",
-        desc="The five customer groups made from the three scores. A customer is in one group only, so no bridge table is needed."),
-    score_table("r", "recency", "days since the last order"),
-    score_table("f", "frequency", "number of orders"),
-    score_table("m", "spend", "spend"),
+        desc="The customers who were scored, with their orders, spend and last purchase. Carries its country, its group and one score each for recency, frequency and spend."),
     csv_table("Invoice Type", "dim_invoice_type.csv", [
         key("Invoice Type Key", "invoice_type_key", "Surrogate key of the invoice type."),
         col("Invoice Type", "string", "invoice_type", False, None, TEXT, desc="Purchase, or Return for an invoice that starts with C and carries a negative amount.")],
@@ -155,10 +139,9 @@ TABLES = [
 REL = [("Invoice", "Customer Key", "Customer", "Customer Key"), ("Invoice", "Invoice Date", "Date", "Date"),
        ("Invoice", "Invoice Type Key", "Invoice Type", "Invoice Type Key"),
        ("Cohort Activity", "Customer Key", "Customer", "Customer Key"), ("Cohort Activity", "Activity Month", "Date", "Date"),
-       ("Cohort Activity", "Cohort Month", "Date", "Date", False),
-       ("Customer", "Country Key", "Country", "Country Key"), ("Customer", "Segment Key", "Segment", "Segment Key"),
-       ("Customer", "R Score Key", "R Score", "R Score Key"), ("Customer", "F Score Key", "F Score", "F Score Key"),
-       ("Customer", "M Score Key", "M Score", "M Score Key")]
+       ("Cohort Activity", "Cohort Month", "Date", "Date", False)]
+roles = {t["name"]: t["role"] for t in TABLES}
+assert all(roles[r_[0]] == "Fact" and roles[r_[2]] == "Dimension" for r_ in REL), "star schema: every relationship goes from a fact to a dimension"
 
 # the 03-measures.dax documentation file comes from the same list
 dax = ["// Every measure of the model. Written by build_pbip.py from powerbi/measures.py; edit that file, not this one.",
@@ -261,7 +244,35 @@ def heat(visual, measure_name, top, colour_hex):
     return visual
 
 
-SL_COUNTRY = dict(name="slicerCountry", entity="Country", prop="Country", header="Country", w=200, sync="Country")
+def small_images(visual):
+    """Keep SVG cells at text height."""
+    visual["visual"]["objects"]["grid"] = [{"properties": {"imageHeight": L.lit("13D"), "imageWidth": L.lit("112D"), "rowPadding": L.lit("1D")}}]
+    for role in visual["visual"]["query"]["queryState"].values():
+        for p in role["projections"]:
+            if p["queryRef"].endswith("SVG"):
+                visual["visual"]["objects"].setdefault("columnWidth", []).append({"properties": {"value": L.lit("122D")}, "selector": {"metadata": p["queryRef"]}})
+    return visual
+
+
+def ref_line(visual, measure_name, label):
+    """Analytics pane line on the value axis whose value is a measure."""
+    visual["visual"]["objects"]["y1AxisReferenceLine"] = [{"properties": {
+        "show": L.lit("true"), "value": {"expr": L.measure(measure_name)}, "lineColor": L.colour("#0E1630"), "style": L.s("dashed"),
+        "transparency": L.lit("30D"), "displayName": L.s(label), "dataLabelShow": L.lit("true"), "dataLabelText": L.s("Name"),
+        "dataLabelHorizontalPosition": L.s("Right")}, "selector": {"id": "1"}}]
+    return visual
+
+
+def treemap(visual):
+    visual["visual"]["visualType"] = "treemap"
+    state = visual["visual"]["query"]["queryState"]
+    state["Group"], state["Values"] = state.pop("Category"), state.pop("Y")
+    visual["visual"]["objects"] = {"legend": [{"properties": {"show": L.lit("false")}}],
+                                   "categoryLabels": [{"properties": {"show": L.lit("true")}}], "labels": [{"properties": {"show": L.lit("true")}}]}
+    return visual
+
+
+SL_COUNTRY = dict(name="slicerCountry", entity="Customer", prop="Country", header="Country", w=200, sync="Country")
 PAGES = []  # (id, display name, visuals, card rectangles, kpi icons)
 COL = lambda e, p: column(e, p)
 
@@ -270,31 +281,32 @@ k, kr = kpis([("Customers", "Customers", None, 0), ("Revenue Card", "Net revenue
               ("Repeat Customers %", "Repeat customers", None, 1), ("At-Risk Customers", "Customers at risk", None, 0)])
 r = row_rects([338, 338, 340], Y1, H1) + row_rects([CW], Y2, H2)
 vis = frame("pg01Overview", "Who brings the revenue?", "Share of customers against share of revenue, by group, and how it moves by month", [SL_COUNTRY]) + k + [
-    chart(st, "barShare", "clusteredBarChart", *at(r[0], 2000), "Who brings the revenue?", COL("Segment", "Segment"), ["Customer Share %", "Revenue Share %"],
-          sort_by=COL("Segment", "Segment"), descending=False, labels=L.data_labels(True), colours=[colours["data"][5], colours["data"][1]], legend=True),
-    chart(st, "colRevenueMonth", "columnChart", *at(r[1], 2001), "Revenue by month, by group", COL("Date", "Year Month"), ["Revenue"],
-          sort_by=COL("Date", "Year Month"), descending=False, legend=True, series=COL("Segment", "Segment"), series_colours=SEG),
-    chart(st, "lnActiveCustomers", "lineChart", *at(r[2], 2002), "How many customers buy each month?", COL("Date", "Year Month"), ["Active Customers"],
-          colours=[colours["data"][0]]),
-    show_as(matrix(st, "tbGroups", *at(r[3], 2003), "The five groups", [COL("Segment", "Segment")],
-                   [("Customers", "Customers"), ("Customer Share %", "Share of customers"), ("Revenue", "Revenue"), ("Revenue Share %", "Share of revenue"),
+    chart(st, "barShare", "clusteredBarChart", *at(r[0], 2000), "Who brings the revenue?", COL("Customer", "Segment"), ["Customer Share %", "Revenue Share %"],
+          sort_by=COL("Customer", "Segment"), descending=False, labels=L.data_labels(True), colours=[colours["data"][5], colours["data"][1]], legend=True),
+    ref_line(chart(st, "colRevenueMonth", "stackedAreaChart", *at(r[1], 2001), "Revenue by month, by group", COL("Date", "Year Month"), ["Revenue"],
+                   sort_by=COL("Date", "Year Month"), descending=False, legend=True, series=COL("Customer", "Segment"), series_colours=SEG),
+             "Median Monthly Revenue", "Median month"),
+    ref_line(chart(st, "lnActiveCustomers", "lineChart", *at(r[2], 2002), "How many customers buy each month?", COL("Date", "Year Month"), ["Active Customers"],
+                   colours=[colours["data"][0]]), "Median Monthly Active Customers", "Median month"),
+    small_images(show_as(matrix(st, "tbGroups", *at(r[3], 2003), "The five groups", [COL("Customer", "Segment")],
+                   [("Customers", "Customers"), ("Customer Share %", "Share of customers"), ("Revenue", "Revenue"), ("Revenue Share %", "Share of revenue"), ("Revenue Share Bar SVG", "Share bar"),
                     ("Purchase Invoices", "Purchase invoices"), ("Median Days Since Order", "Days since last order (median)"),
                     ("Median Orders", "Orders (median)"), ("Median Spend", "Spend (median)")],
-                   vtype="tableEx", sort_field=COL("Segment", "Segment"), descending=False), {})]
+                   vtype="tableEx", sort_field=COL("Customer", "Segment"), descending=False), {}))]
 PAGES.append(("pg01Overview", "Revenue", vis, kr + r, ["users", "banknote", "receipt", "percent", "target"]))
 
 # ---- Groups
 k, kr = kpis([("Customers", "Customers", None, 0), ("Customer Share %", "Share of customers", None, 1), ("Revenue Share %", "Share of revenue", None, 1),
               ("Median Days Since Order", "Days since order", None, 0), ("Median Orders", "Median orders", None, 1)])
 r = [(X0, Y1, CW, 498)]
-SL_SEGMENT = dict(name="slicerSegment", entity="Segment", prop="Segment", header="Group", w=170, single=True, pick=in_filter("Segment", "Segment", ["'Champions'"]))
+SL_SEGMENT = dict(name="slicerSegment", entity="Customer", prop="Segment", header="Group", w=170, single=True, pick=in_filter("Customer", "Segment", ["'Champions'"]))
 vis = frame("pg02Groups", "Which customers are in each group?", "Choose a group: its numbers and its customers, biggest spend first", [SL_SEGMENT, SL_COUNTRY]) + k + [
-    show_as(matrix(st, "tbCustomers", *at(r[0], 2000), "Customers of the group, biggest spend at the top",
-                   [COL("Customer", "Customer ID"), COL("Country", "Country"), COL("Customer", "Last Purchase"), COL("Customer", "Days Since Last Order"),
-                    COL("Customer", "Orders"), COL("Customer", "Lifetime Spend"), COL("R Score", "R Score"), COL("F Score", "F Score"), COL("M Score", "M Score")],
-                   [], vtype="tableEx", sort_field=COL("Customer", "Lifetime Spend")),
+    small_images(show_as(matrix(st, "tbCustomers", *at(r[0], 2000), "Customers of the group, biggest spend at the top",
+                   [COL("Customer", "Customer ID"), COL("Customer", "Country"), COL("Customer", "Last Purchase"), COL("Customer", "Days Since Last Order"),
+                    COL("Customer", "Orders"), COL("Customer", "Lifetime Spend"), COL("Customer", "R Score"), COL("Customer", "F Score"), COL("Customer", "M Score")],
+                   [("Spend Bar SVG", "Spend bar")], vtype="tableEx", sort_field=COL("Customer", "Lifetime Spend")),
             {"Customer ID": "Customer", "Last Purchase": "Last order", "Days Since Last Order": "Days since", "Lifetime Spend": "Spend",
-             "R Score": "R", "F Score": "F", "M Score": "M"})]
+             "R Score": "R", "F Score": "F", "M Score": "M"}))]
 PAGES.append(("pg02Groups", "Groups", vis, kr + r, ["users", "percent", "coins", "calendar-days", "receipt"]))
 
 # ---- At risk
@@ -303,26 +315,27 @@ k, kr = kpis([("At-Risk Customers", "Customers at risk", None, 0), ("At-Risk Rev
               ("Median Spend", "Median spend", None, 0)])
 r = row_rects([616, 416], Y1, 498)
 vis = frame("pg03AtRisk", "Who to call first?", "Good customers who stopped buying, biggest spend at the top", [SL_COUNTRY]) + k + [
-    show_as(matrix(st, "tbCallList", *at(r[0], 2000), "Call list: at-risk customers, biggest spend at the top",
-                   [COL("Customer", "Customer ID"), COL("Country", "Country"), COL("Customer", "Last Purchase"), COL("Customer", "Days Since Last Order"),
-                    COL("Customer", "Orders"), COL("Customer", "Lifetime Spend")], [], vtype="tableEx", sort_field=COL("Customer", "Lifetime Spend")),
-            {"Customer ID": "Customer", "Last Purchase": "Last order", "Days Since Last Order": "Days since", "Lifetime Spend": "Spend"}),
-    chart(st, "barAtRiskCountry", "clusteredBarChart", *at(r[1], 2001), "Where are the at-risk customers?", COL("Country", "Country"), ["Customers"],
-          labels=L.data_labels(True), colours=[colours["danger"]], filters=[top_n("fTop8Countries", "Country", "Country", 8, "Customers")])]
+    small_images(show_as(matrix(st, "tbCallList", *at(r[0], 2000), "Call list: at-risk customers, biggest spend at the top",
+                   [COL("Customer", "Customer ID"), COL("Customer", "Country"), COL("Customer", "Last Purchase"), COL("Customer", "Days Since Last Order"),
+                    COL("Customer", "Orders"), COL("Customer", "Lifetime Spend")], [("Spend Bar SVG", "Spend bar")], vtype="tableEx",
+                   sort_field=COL("Customer", "Lifetime Spend")),
+            {"Customer ID": "Customer", "Last Purchase": "Last order", "Days Since Last Order": "Days since", "Lifetime Spend": "Spend"})),
+    treemap(chart(st, "barAtRiskCountry", "clusteredBarChart", *at(r[1], 2001), "Where are the at-risk customers?", COL("Customer", "Country"), ["Customers"],
+                  filters=[top_n("fTop8Countries", "Customer", "Country", 8, "Customers")]))]
 PAGES.append(("pg03AtRisk", "At risk", vis, kr + r, ["target", "banknote", "calendar-days", "receipt", "wallet"]))
-AT_RISK_FILTER = [{"name": "fSegmentAtRisk", "field": column("Segment", "Segment"), "type": "Categorical", "filter": in_filter("Segment", "Segment", ["'At risk'"])}]
+AT_RISK_FILTER = [{"name": "fSegmentAtRisk", "field": column("Customer", "Segment"), "type": "Categorical", "filter": in_filter("Customer", "Segment", ["'At risk'"])}]
 
 # ---- Scores
 k, kr = kpis([("Customers", "Customers scored", None, 0), ("Median Days Since Order", "Median recency (days)", None, 0),
               ("Median Orders", "Median frequency", None, 1), ("Median Spend", "Median spend", None, 0)])
 r = row_rects([516, 516], Y1, H1) + row_rects([338, 338, 340], Y2, H2)
-score_tbl = lambda name, n, title, z, rect: show_as(matrix(st, name, *at(rect, z), title, [COL(f"{n} Score", f"{n} Score"), COL(f"{n} Score", f"{n} Range")],
-                                                           [("Customers", "Customers")], vtype="tableEx", sort_field=COL(f"{n} Score", f"{n} Score"), descending=False), {})
+score_tbl = lambda name, n, title, z, rect: show_as(matrix(st, name, *at(rect, z), title, [COL("Customer", f"{n} Score"), COL("Customer", f"{n} Range")],
+                                                           [("Customers", "Customers")], vtype="tableEx", sort_field=COL("Customer", f"{n} Score"), descending=False), {})
 vis = frame("pg04Scores", "How are the groups made?", "Each customer gets a score from 1 to 4 for recency, frequency and spend", [SL_COUNTRY]) + k + [
-    matrix(st, "mxRecencyFrequency", *at(r[0], 2000), "How many customers sit at each recency and frequency score?", [COL("R Score", "R Score")],
-           [("Customers", "Customers")], columns=[COL("F Score", "F Score")], sort_field=COL("R Score", "R Score"), descending=False),
-    chart(st, "barSpendScore", "clusteredBarChart", *at(r[1], 2001), "How many customers at each spend score?", COL("M Score", "M Range"), ["Customers"],
-          sort_by=COL("M Score", "M Range"), descending=False, labels=L.data_labels(True), colours=[colours["data"][0]]),
+    matrix(st, "mxRecencyFrequency", *at(r[0], 2000), "How many customers sit at each recency and frequency score?", [COL("Customer", "R Score")],
+           [("Customers", "Customers")], columns=[COL("Customer", "F Score")], sort_field=COL("Customer", "R Score"), descending=False),
+    chart(st, "barSpendScore", "clusteredBarChart", *at(r[1], 2001), "How many customers at each spend score?", COL("Customer", "M Range"), ["Customers"],
+          sort_by=COL("Customer", "M Range"), descending=False, labels=L.data_labels(True), colours=[colours["data"][0]]),
     score_tbl("tbRecency", "R", "Recency score and what it means", 2002, r[2]),
     score_tbl("tbFrequency", "F", "Frequency score and what it means", 2003, r[3]),
     score_tbl("tbSpend", "M", "Spend score and what it means", 2004, r[4])]
@@ -481,7 +494,7 @@ n_active = sum(1 for r_ in REL if len(r_) == 4 or r_[4])
 md = ["# 2. Model", "",
       "**Process and grain (M1).** Two business processes. `Invoice`: one row per invoice, a purchase or a return, of a scored customer. "
       "`Cohort Activity`: one row per customer and month since the first purchase in which the customer bought. The two facts share `Customer` and `Date`.", "",
-      f"![Data model: Invoice and Cohort Activity in the middle with Customer between them, Date above, and the dimensions around them; {len(REL)} relationships]"
+      f"![Data model: Invoice and Cohort Activity in the middle with Customer between them, Date above and Invoice Type beside them; {len(REL)} relationships]"
       "(../docs/star-schema.drawio.svg)", "",
       "The diagram is `docs/star-schema.drawio.svg` (editable in app.diagrams.net). `diagramLayout.json` opens Model view in the same arrangement, facts in the middle, dimensions around them.", "",
       "## Tables and grain", "", "| Table | Kind | Grain | Rows |", "|---|---|---|---|"]
@@ -491,20 +504,20 @@ md += ["", f"{len(TABLES) - 1} data tables and `_Measures` ({len(MEASURES)} meas
        f"{len(REL)} relationships, {n_active} active and {len(REL) - n_active} inactive. All many to one, single direction, filtering from the dimension to the fact. No bridge, no bidirectional filter.", "",
        "| From (many) | To (one) | Cardinality | Direction | Active |", "|---|---|---|---|---|"]
 md += [f"| `{r_[0]}`[{r_[1]}] | `{r_[2]}`[{r_[3]}] | many to one | single, one to many | {'no' if len(r_) == 5 and not r_[4] else 'yes'} |" for r_ in REL]
-md += ["", "Filter paths: a filter on `Country`, `Segment` or a score reaches `Customer`, and from there `Invoice` and `Cohort Activity`. A filter on `Date` reaches each fact directly. "
-       "No two tables are joined by two active paths, and no fact reaches another fact.", "",
+md += ["", "Filter paths: every dimension is one hop from a fact. A filter on `Customer` (country, group or a score) reaches `Invoice` and `Cohort Activity`; "
+       "a filter on `Date` reaches each fact; `Invoice Type` reaches `Invoice`. No dimension looks up another dimension and no fact reaches another fact.", "",
        "## Date as a role-playing dimension (M5)", "",
        "`Date` is one table with three roles. `Invoice[Invoice Date]` (active) gives revenue by month. `Cohort Activity[Activity Month]` (active) gives customers who bought in a month. "
        "`Cohort Activity[Cohort Month]` (inactive) is the starting month; the measures `Cohort Size`, `Cohort Active Customers` and `Return Rate %` switch to it with `USERELATIONSHIP`, "
        "so the cohort matrix can use `Date[Year Month]` as its rows.", "",
        "## What the data supports, and what I left out", "",
        f"- **Header and line (M3):** not applicable. `invoices.csv` has one row per invoice; the invoice lines were summed in the notebook (Silver layer), so there is no line grain to model.",
-       f"- **Hierarchies (M4):** none to normalize. `Country` is a flat list of {ROWS['Country']} (no continent or region in the data). A customer sits in one group, so `Segment` is a plain dimension.",
+       "- **Hierarchies (M4):** none. `Customer[Country]` is a flat list (no continent or region in the data). A customer sits in one group, so `Segment` is one column.",
        "- **Bridge (M6):** none. Each customer has exactly one group (the pipeline stops if one had two), so there is no many-to-many to solve.",
        "- **Unknown member (M8):** not added. No fact or dimension row has a missing key (the pipeline stops if one does), so an Unknown row (key -1) would only put an empty entry in every slicer. "
        "Invoices without a customer ID are outside the analysis, as the README says.",
-       "- **Small repeating attributes (M7):** `Country`, `Segment`, the three score tables and `Invoice Type` are their own tables with surrogate integer keys. "
-       "The score tables carry a range column that says what a score means in this data.",
+       "- **Small repeating attributes (M7):** country, group and the three scores with their range texts are columns of `Customer`, not tables of their own, "
+       "so every dimension is one hop from a fact (star schema). `Invoice Type` describes the invoice, so it stays a dimension of `Invoice` with a surrogate key.",
        "- **Months since first purchase:** a column of `Cohort Activity`, not a table. It is a count of months, not a descriptive attribute, and nothing else would join to it.",
        "- **Cohort Activity without a numeric column:** a row is the fact (a customer bought in that month), so counting rows counts customers. "
        "Returns have no month offset in the source, so only purchases are in this fact; `Invoice` holds the returns.", "",
@@ -513,8 +526,8 @@ md += [f"| `{t['name']}` | {usage[t['name']][0]} | {usage[t['name']][1]} |" if t
        for t in TABLES]
 md += ["", "A table with 0 and 0 would have to go; a table with 0 measures is kept only when a visual or a documented relationship uses it (`Date`, which the matrix and charts use).", "",
        "## Trade-off", "",
-       "A flat model would have one hop from the fact to every attribute. This one has two hops for country, group and the three scores (`Invoice` to `Customer` to the attribute). "
-       "No speed claim is made: nothing was timed, and the data is small (43,807 invoices).", "",
+       "Country, group, scores and range texts repeat on every `Customer` row. In exchange every attribute is one relationship from a fact. "
+       "No speed claim is made: nothing was timed.", "",
        "## Tables", ""]
 for t in TABLES:
     md += [f"### {t['name']}", "", t["desc"], "", "| Column | Type | Hidden | Description |", "|---|---|---|---|"]

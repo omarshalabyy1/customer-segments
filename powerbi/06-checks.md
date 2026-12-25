@@ -21,7 +21,7 @@ Every table loaded must have exactly these rows: see `numbers.json` (`table_rows
 | C5 | Customers who came back (`Repeat Customers %`) | 72.6% (4,233 customers with two or more purchase invoices) |
 | C6 | Good customers at risk (`At-Risk Customers`) | 631 |
 | C7 | Revenue from at-risk customers (`At-Risk Revenue`) | GBP 1,978,042 |
-| C8 | Revenue by month, last three columns of the column chart | 2011-10 GBP 961,966, 2011-11 GBP 1,112,796, 2011-12 GBP 338,152 (the data stops on 9 December 2011) |
+| C8 | Revenue by month, last three months of the area chart | 2011-10 GBP 961,966, 2011-11 GBP 1,112,796, 2011-12 GBP 338,152 (the data stops on 9 December 2011) |
 
 **C9** The five groups (bar chart and table, one row per group; `Customers`, `Customer Share %`, `Revenue`, `Revenue Share %`, medians):
 
@@ -73,7 +73,7 @@ Every table loaded must have exactly these rows: see `numbers.json` (`table_rows
 
 | Symptom | Likely cause |
 |---|---|
-| Every share shows 100% | The share measure does not clear the filter on the `Segment` table (`REMOVEFILTERS ( Segment )`) |
+| Every share shows 100% | The share measure does not clear both segment columns (`REMOVEFILTERS ( Customer[Segment], Customer[Segment Key] )`) |
 | Every cell of the cohort matrix shows 100% or the cohort size changes by column | `Cohort Size` does not set `Months Since First Purchase` to 0, or a relationship is both directions |
 | The cohort matrix rows are empty | `Cohort Activity[Cohort Month]` to `Date[Date]` is missing, or `USERELATIONSHIP` is missing in the Cohort measures |
 | Revenue or dates wrong by 100 times or not loading | The `"en-US"` culture is missing from the Changed Type step |

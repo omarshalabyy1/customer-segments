@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "M Score"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "M Score"
                 }
               },
-              "queryRef": "M Score.M Score",
+              "queryRef": "Customer.M Score",
               "nativeQueryRef": "M Score"
             },
             {
@@ -34,13 +34,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "M Score"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "M Range"
                 }
               },
-              "queryRef": "M Score.M Range",
+              "queryRef": "Customer.M Range",
               "nativeQueryRef": "M Range"
             },
             {
@@ -68,7 +68,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "M Score"
+                    "Entity": "Customer"
                   }
                 },
                 "Property": "M Score"
